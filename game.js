@@ -22,7 +22,7 @@ let state = {
   enemy: null,
   swapLeft: 3,
   swapCooldown: false,
-  kuzuQuote: 'くずぼし「暇ですねえ……」',
+  kuzuQuote: '✦ くずぼし「暇ですねえ……」',
   logs: [
     { speaker: 'hotaru', text: '<span class="name-hotaru">蛍</span>「<span class="name-nibe">仁部</span>さん、いつでも遺跡へ出発できます」' },
     { speaker: 'nibe',   text: '<span class="name-nibe">仁部</span>「うん。装備の確認ができたら向かおうか」' }
@@ -31,7 +31,7 @@ let state = {
 
 function loadSave() {
   try {
-    const raw = localStorage.getItem('mayoiboshi_ruins_save_v5');
+    const raw = localStorage.getItem('mayoiboshi_ruins_save_v6');
     if (raw) {
       const parsed = JSON.parse(raw);
       return {
@@ -39,6 +39,7 @@ function loadSave() {
         bestFloor: parsed.bestFloor || 1,
         lanternLv: parsed.lanternLv || 1,
         kuzuPoint: parsed.kuzuPoint || 0,
+        clearCount: parsed.clearCount || 0,
         warehouse: Object.assign({ mat_dust: 2, mat_herb: 1, heal_salve: 1, bomb_flam: 1 }, parsed.warehouse || {}),
         miyaseMetCount: parsed.miyaseMetCount || 0,
         seenOp: !!parsed.seenOp
@@ -50,7 +51,7 @@ function loadSave() {
 
 function persistSave() {
   try {
-    localStorage.setItem('mayoiboshi_ruins_save_v5', JSON.stringify(save));
+    localStorage.setItem('mayoiboshi_ruins_save_v6', JSON.stringify(save));
   } catch (e) {}
 }
 
@@ -67,13 +68,46 @@ function getLanternInfo() {
   return LANTERN_LEVELS.find(function(c) { return c.lv === save.lanternLv; }) || LANTERN_LEVELS[0];
 }
 
-if (!save.seenOp) {
-  state.logs = [];
-  OP_LOGS.forEach(function(l) { addLog(l.text, l.speaker); });
-  save.seenOp = true;
-  persistSave();
+let opIndex = 0;
+
+function renderOpStep() {
+  const step = OP_STEPS[opIndex];
+  const spEl = document.getElementById('ui-op-speaker');
+  const txEl = document.getElementById('ui-op-text');
+  const prEl = document.getElementById('ui-op-progress');
+  if (spEl) {
+    spEl.innerHTML = '<span class="star">✦</span><span class="' + step.cls + '">' + step.speaker + '</span>';
+  }
+  if (txEl) txEl.textContent = step.text;
+  if (prEl) prEl.textContent = 'タップして次へ ・ (' + (opIndex + 1) + '/' + OP_STEPS.length + ')';
 }
 
+function startOpScreen() {
+  opIndex = 0;
+  renderOpStep();
+  const scr = document.getElementById('ui-op-screen');
+  if (scr) scr.style.display = 'flex';
+}
+
+function nextOpStep() {
+  opIndex += 1;
+  if (opIndex >= OP_STEPS.length) {
+    skipOp();
+  } else {
+    renderOpStep();
+  }
+}
+
+function skipOp() {
+  const scr = document.getElementById('ui-op-screen');
+  if (scr) scr.style.display = 'none';
+}
+
+if (!save.seenOp) {
+  save.seenOp = true;
+  persistSave();
+  window.addEventListener('DOMContentLoaded', startOpScreen);
+}
 function updateLanternSight() {
   const lan = getLanternInfo();
   const pr = state.pos.r;
@@ -130,22 +164,24 @@ function generateFloor(floorNum) {
   const goal = pathCells[pathCells.length - 1];
   grid[goal.r][goal.c].type = (floorNum === state.maxFloors) ? 'altar' : 'stairs';
 
-  const pool = ['wall', 'wall', 'dust', 'herb', 'enemy', 'enemy', 'event', 'rest'];
+  const eventPool = ['wall', 'wall', 'dust', 'herb', 'enemy', 'enemy', 'event', 'rest'];
+  const pathEventPool = ['dust', 'herb', 'enemy', 'event', 'rest'];
+
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       if (grid[r][c].type !== 'empty') continue;
-      const isOnMainPath = pathCells.some(function(p) { return p.r === r && p.c === c; });
-      if (isOnMainPath) {
-        const pathPool = ['empty', 'dust', 'herb', 'enemy', 'event', 'rest'];
-        grid[r][c].type = pathPool[Math.floor(Math.random() * pathPool.length)];
+      if (Math.random() < 0.50) {
+        grid[r][c].type = 'empty';
       } else {
-        grid[r][c].type = pool[Math.floor(Math.random() * pool.length)];
+        const isOnMainPath = pathCells.some(function(p) { return p.r === r && p.c === c; });
+        grid[r][c].type = isOnMainPath ? pickRandom(pathEventPool) : pickRandom(eventPool);
       }
     }
   }
   state.grid = grid;
   updateLanternSight();
 }
+
 function startExpedition() {
   state.mode = 'explore';
   state.floor = 1;
@@ -187,7 +223,7 @@ function startExpedition() {
   const dep = pickRandom(DEPART_LINES);
   dep.forEach(function(l) { addLog(l.text, l.speaker); });
 
-  state.kuzuQuote = 'くずぼし「お気をつけて！」';
+  state.kuzuQuote = '✦ くずぼし「お気をつけて！」';
   persistSave();
   renderAll();
 }
@@ -202,7 +238,7 @@ function returnToAtelier(isDefeated) {
     addLog('✦ 力尽きてしまった……携行していたアイテムをすべて失った！', 'event');
     addLog('<span class="name-hotaru">蛍</span>「すみません……次はもっと慎重に進みます」', 'hotaru');
     addLog('<span class="name-nibe">仁部</span>「大丈夫だよ。次はもう少し慎重に進もう」', 'nibe');
-    state.kuzuQuote = 'くずぼし「とにかく無事でよかったです」';
+    state.kuzuQuote = '✦ くずぼし「とにかく無事でよかったです」';
   } else {
     const herbs = state.bag.mat_herb || 0;
     const dusts = state.bag.mat_dust || 0;
@@ -229,16 +265,15 @@ function returnToAtelier(isDefeated) {
     addLog('<span class="name-hotaru">蛍</span>「<span class="name-nibe">仁部</span>さんも、お疲れさまでした」', 'hotaru');
 
     if (save.kuzuPoint >= 10) {
-      state.kuzuQuote = 'くずぼし「大盤振る舞いですね」';
+      state.kuzuQuote = '✦ くずぼし「大盤振る舞いですね」';
     } else {
-      state.kuzuQuote = 'くずぼし「おかえりなさい！」';
+      state.kuzuQuote = '✦ くずぼし「おかえりなさい！」';
     }
   }
 
   persistSave();
   renderAll();
 }
-
 function descendFloor() {
   if (state.floor < state.maxFloors) {
     state.floor += 1;
@@ -266,6 +301,7 @@ function recoverLightWithDust() {
   addLog('✦ 星屑の欠片を灯し、光輝が5回復した！', 'event');
   renderAll();
 }
+
 function isAdjacent(r, c) {
   return Math.abs(r - state.pos.r) + Math.abs(c - state.pos.c) === 1;
 }
@@ -363,210 +399,4 @@ function triggerTileEvent(tile) {
       addLog('✦ 崩れた石碑の影から星屑の欠片を1個発見！', 'event');
     }
   }
-}
-
-function startBattle(isBoss) {
-  const base = isBoss ? ENEMIES[3] : ENEMIES[Math.min(state.floor - 1, 2)];
-  const scale = (state.floor - 1);
-  state.enemy = {
-    name: base.name,
-    hp: base.hp + scale * 6,
-    maxHp: base.hp + scale * 6,
-    atk: base.atk + scale * 2 + (state.light === 0 ? 2 : 0),
-    exp: base.exp + scale * 6,
-    drop: base.drop,
-    isBoss: !!base.isBoss
-  };
-  state.swapLeft = 3;
-  state.swapCooldown = false;
-  addLog('✦ 「' + state.enemy.name + '」が現れた！', 'event');
-}
-
-function startReaperBattle() {
-  state.enemy = {
-    name: '深淵の刈り取り手',
-    hp: 99,
-    maxHp: 99,
-    atk: 14,
-    exp: 80,
-    drop: 'mat_dust',
-    isBoss: false
-  };
-  state.swapLeft = 3;
-  state.swapCooldown = false;
-}
-function getFrontBaseDamage() {
-  const lvBonus = (state.level - 1) * 2;
-  return (state.frontChar === 'hotaru' ? 6 : 4) + lvBonus;
-}
-
-function battleAttack() {
-  if (!state.enemy) return;
-  const dmg = getFrontBaseDamage();
-
-  if (state.frontChar === 'hotaru') {
-    const line = pickRandom(BATTLE_LINES.hotaruAtk);
-    addLog('<span class="name-hotaru">蛍</span>' + line + ' 大剣の斬撃！（' + dmg + 'ダメージ）', 'hotaru');
-    state.enemy.hp = Math.max(0, state.enemy.hp - dmg);
-
-    if (state.enemy.hp > 0 && Math.random() < 0.4) {
-      const assist = 3 + (state.level - 1);
-      const aLine = pickRandom(BATTLE_LINES.nibeAssist);
-      state.enemy.hp = Math.max(0, state.enemy.hp - assist);
-      addLog('<span class="name-nibe">仁部</span>' + aLine + ' 後衛からの精密射撃！（＋' + assist + 'ダメージ）', 'nibe');
-    }
-  } else {
-    const line = pickRandom(BATTLE_LINES.nibeAtk);
-    addLog('<span class="name-nibe">仁部</span>' + line + ' 至近射撃！（' + dmg + 'ダメージ）', 'nibe');
-    state.enemy.hp = Math.max(0, state.enemy.hp - dmg);
-  }
-
-  state.swapCooldown = false;
-  if (state.enemy.hp === 0) { winBattle(); return; }
-  enemyTurn();
-  renderAll();
-}
-
-function battleHeal() {
-  if (state.mode !== 'explore') return;
-  const isFull = (state.hotaru.hp >= state.hotaru.maxHp && state.nibe.hp >= state.nibe.maxHp);
-  if ((state.bag.heal_salve || 0) <= 0 || isFull) return;
-
-  state.bag.heal_salve -= 1;
-  state.hotaru.hp = Math.min(state.hotaru.maxHp, state.hotaru.hp + 14);
-  state.nibe.hp = Math.min(state.nibe.maxHp, state.nibe.hp + 14);
-  state.swapCooldown = false;
-  addLog('✦ 「ヒーリングサルヴ」で二人のHPが14回復した！', 'event');
-  if (state.enemy) enemyTurn();
-  renderAll();
-}
-
-function battleBomb() {
-  if (state.mode !== 'explore' || !state.enemy || (state.bag.bomb_flam || 0) <= 0) return;
-  state.bag.bomb_flam -= 1;
-  state.swapCooldown = false;
-  state.enemy.hp = Math.max(0, state.enemy.hp - 16);
-  addLog('✦ 「フラム」を投擲！敵に16ダメージ！', 'event');
-  if (state.enemy.hp === 0) { winBattle(); return; }
-  enemyTurn();
-  renderAll();
-}
-
-function battleSwap() {
-  if (state.mode !== 'explore' || !state.enemy) return;
-  if (state.swapLeft <= 0 || state.swapCooldown) return;
-
-  state.frontChar = (state.frontChar === 'hotaru') ? 'nibe' : 'hotaru';
-  state.swapLeft -= 1;
-  state.swapCooldown = true;
-
-  const dmg = Math.max(1, Math.floor(getFrontBaseDamage() / 2));
-  const isHotaru = (state.frontChar === 'hotaru');
-  const voice = isHotaru ? pickRandom(BATTLE_LINES.hotaruSwap) : pickRandom(BATTLE_LINES.nibeSwap);
-  const nameHtml = isHotaru
-    ? '<span class="name-hotaru">蛍</span>'
-    : '<span class="name-nibe">仁部</span>';
-
-  state.enemy.hp = Math.max(0, state.enemy.hp - dmg);
-  addLog(nameHtml + voice + ' 割り込み交代！（' + dmg + 'ダメージ・敵が怯んだ！）', 'event');
-
-  if (state.enemy.hp === 0) { winBattle(); return; }
-  renderAll();
-}
-
-function enemyTurn() {
-  if (!state.enemy) return;
-  const rawDmg = state.enemy.atk;
-
-  if (Math.random() < 0.15) {
-    const backKey = state.frontChar === 'hotaru' ? 'nibe' : 'hotaru';
-    const strayDmg = Math.max(1, Math.floor(rawDmg / 2));
-    state[backKey].hp = Math.max(0, state[backKey].hp - strayDmg);
-    const backName = backKey === 'hotaru' ? '<span class="name-hotaru">蛍</span>' : '<span class="name-nibe">仁部</span>';
-    addLog('✦ 流れ弾が後衛の' + backName + 'に掠めた！（' + strayDmg + 'ダメージ）');
-  } else {
-    state[state.frontChar].hp = Math.max(0, state[state.frontChar].hp - rawDmg);
-    const frontName = state.frontChar === 'hotaru' ? '<span class="name-hotaru">蛍</span>' : '<span class="name-nibe">仁部</span>';
-    addLog('✦ ' + state.enemy.name + 'の攻撃！前衛の' + frontName + 'に' + rawDmg + 'ダメージ。');
-  }
-
-  if (state.hotaru.hp === 0 || state.nibe.hp === 0) {
-    returnToAtelier(true);
-  }
-}
-
-function winBattle() {
-  const dropId = state.enemy.drop;
-  const wasBoss = state.enemy.isBoss;
-  const gainedExp = state.enemy.exp;
-
-  state.bag[dropId] = (state.bag[dropId] || 0) + 1;
-  addLog('✦ 「' + state.enemy.name + '」を撃破！「' + ITEM_DB[dropId].name + '」と経験値' + gainedExp + 'を獲得！', 'event');
-  state.enemy = null;
-
-  state.exp += gainedExp;
-  while (state.exp >= state.nextExp) {
-    state.exp -= state.nextExp;
-    state.level += 1;
-    state.nextExp = Math.floor(state.nextExp * 1.4);
-    state.hotaru.maxHp += 4;
-    state.nibe.maxHp += 3;
-    state.hotaru.hp = Math.min(state.hotaru.maxHp, state.hotaru.hp + 6);
-    state.nibe.hp = Math.min(state.nibe.maxHp, state.nibe.hp + 5);
-    addLog('✦ 【LEVEL UP!】探索Lv.' + state.level + ' に上がった！', 'event');
-  }
-
-  if (wasBoss) {
-    BOSS_CLEAR_ED.forEach(function(l) { addLog(l.text, l.speaker); });
-  }
-  renderAll();
-}
-
-function switchAtelierTab(tab) {
-  state.atelierTab = tab;
-  document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
-  document.getElementById('tab-' + tab).classList.add('active');
-  renderAtelierContent();
-}
-
-function upgradeLantern() {
-  if (state.mode !== 'atelier') return;
-  const next = LANTERN_LEVELS.find(function(c) { return c.lv === save.lanternLv + 1; });
-  if (!next || (save.warehouse.mat_dust || 0) < next.costDust) return;
-  save.warehouse.mat_dust -= next.costDust;
-  save.lanternLv = next.lv;
-  state.kuzuQuote = 'くずぼし「綺麗に直せましたよ！」';
-  addLog('✦ 「' + next.name + '」へ強化した！（' + next.visionDesc + '）', 'event');
-
-  if (save.lanternLv >= LANTERN_LEVELS.length && (save.warehouse.mat_dust || 0) > 0) {
-    const extra = save.warehouse.mat_dust;
-    save.warehouse.mat_dust = 0;
-    save.kuzuPoint += extra;
-    addLog('✦ 余った星屑の欠片 ×' + extra + ' を引換券 ' + extra + ' 枚に変換した！', 'event');
-  }
-
-  persistSave();
-  renderAll();
-}
-
-function exchangeHerbToPoint() {
-  if (state.mode !== 'atelier') return;
-  const count = save.warehouse.mat_herb || 0;
-  if (count <= 0) return;
-  save.warehouse.mat_herb = 0;
-  save.kuzuPoint += count;
-  state.kuzuQuote = 'くずぼし「いい薬草ですね」';
-  addLog('✦ 薬草 ×' + count + ' を引換券 ' + count + ' 枚と交換した！', 'event');
-  persistSave();
-  renderAll();
-}
-
-function redeemPointItem(itemId, cost) {
-  if (state.mode !== 'atelier' || save.kuzuPoint < cost) return;
-  save.kuzuPoint -= cost;
-  save.warehouse[itemId] = (save.warehouse[itemId] || 0) + 1;
-  state.kuzuQuote = 'くずぼし「いってらっしゃーい！」';
-  addLog('✦ 「' + ITEM_DB[itemId].name + '」と交換した！', 'event');
-  persistSave();
-  renderAll();
 }
