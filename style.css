@@ -140,14 +140,7 @@ body::before {
 }
 
 .light-gauge-box {
-  background: rgba(255, 255, 255, 0.75);
-  border: 1px solid var(--accent-beige);
-  border-radius: 8px;
-  padding: 4px 7px;
-  margin-bottom: 5px;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
+  display: none !important;
 }
 
 .light-header {
