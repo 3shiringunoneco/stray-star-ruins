@@ -108,6 +108,7 @@ if (!save.seenOp) {
   persistSave();
   window.addEventListener('DOMContentLoaded', startOpScreen);
 }
+
 function updateLanternSight() {
   const lan = getLanternInfo();
   const pr = state.pos.r;
@@ -274,6 +275,7 @@ function returnToAtelier(isDefeated) {
   persistSave();
   renderAll();
 }
+
 function descendFloor() {
   if (state.floor < state.maxFloors) {
     state.floor += 1;
@@ -291,6 +293,17 @@ function descendFloor() {
   }
 }
 
+function checkLanternStatus() {
+  const lan = getLanternInfo();
+  const dustCount = state.mode === 'explore' ? (state.bag.mat_dust || 0) : (save.warehouse.mat_dust || 0);
+  addLog(
+    '✦ 【' + lan.name + '】光輝：' + state.light + ' / ' + state.maxLight +
+    '（視界：' + lan.visionDesc + ' ／ 星屑の欠片：' + dustCount + '個）',
+    'event'
+  );
+  renderAll();
+}
+
 function recoverLightWithDust() {
   if (state.mode !== 'explore') return;
   if ((state.bag.mat_dust || 0) <= 0 || state.light >= state.maxLight) return;
@@ -298,7 +311,7 @@ function recoverLightWithDust() {
   state.light = Math.min(state.maxLight, state.light + 5);
   state.darkSteps = 0;
   if (state.light > 3) state.lowLightWarned = false;
-  addLog('✦ 星屑の欠片を灯し、光輝が5回復した！', 'event');
+  addLog('✦ 星屑の欠片をくべ、ランタンの光輝が5回復した！（残り ' + state.light + '/' + state.maxLight + '）', 'event');
   renderAll();
 }
 
