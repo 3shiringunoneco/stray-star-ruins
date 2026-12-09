@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>✦ まよいぼしの遺跡 ✦</title>
-<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="まよいぼし">
@@ -21,17 +21,18 @@
       <div class="status-pills">
         <span class="pill"><span class="star">✦</span><span id="ui-day">1日目</span></span>
         <span class="pill"><span class="star">✦</span><span id="ui-location">アトリエ</span></span>
-        <span class="pill"><span class="star">✦</span><span id="ui-relic-name">欠けた羅針盤</span></span>
+        <span class="pill"><span class="star">✦</span><span id="ui-relic-name">古びたランタン</span></span>
       </div>
 
       <div class="light-gauge-box">
         <div class="light-header">
           <span><span class="star">✦</span>光輝 <span id="ui-light-text">14 / 14</span></span>
-          <button class="btn btn-mini" id="btn-recover-light" onclick="recoverLightWithDust()">✦ 補給 (+5)</button>
+          <button class="btn btn-mini" id="btn-recover-light" onclick="recoverLightWithDust()">✦ 補給 (+5) ✦</button>
         </div>
         <div class="bar-track"><div class="bar-fill-blue" id="ui-light-bar" style="width:100%;"></div></div>
       </div>
 
+      <div class="bag-label" id="ui-bag-label">✦ 預かり（くずぼし）</div>
       <div class="mini-bag-row" id="ui-mini-bag"></div>
       <div class="top-actions" id="ui-top-actions"></div>
     </section>
@@ -41,10 +42,10 @@
         <span><span class="star">✦</span>アトリエ</span>
         <span style="font-size:10.5px; font-weight:bold; color:var(--ash-blue-dark);" id="ui-kuzu-pt">0 枚</span>
       </div>
-      <div class="kuzuboshi-line" id="ui-kuzuboshi">くずぼし「暇ですねえ…」</div>
+      <div class="kuzuboshi-line" id="ui-kuzuboshi">くずぼし「暇ですねえ……」</div>
       <div class="atelier-tabs">
-        <div class="tab-btn active" id="tab-relics" onclick="switchAtelierTab('relics')">✦ 羅針盤強化</div>
-        <div class="tab-btn" id="tab-exchange" onclick="switchAtelierTab('exchange')">✦ ポイント交換</div>
+        <div class="tab-btn active" id="tab-relics" onclick="switchAtelierTab('relics')">✦ ランタン強化</div>
+        <div class="tab-btn" id="tab-exchange" onclick="switchAtelierTab('exchange')">✦ アイテム引換所</div>
       </div>
       <div class="scroll-area" id="ui-atelier-content"></div>
     </section>
@@ -54,6 +55,7 @@
     <section class="glass-panel">
       <div class="panel-title">
         <span id="ui-map-header"><span class="star">✦</span>まよいぼしの遺跡</span>
+        <span style="font-size:10.5px; font-weight:bold; color:var(--ash-blue-dark);" id="ui-party-lv">探索 Lv.1</span>
       </div>
       <div class="map-wrapper" id="ui-map-area"></div>
 
@@ -61,7 +63,6 @@
         <div class="hp-box">
           <div class="hp-row">
             <span class="badge-pos pos-front">前衛</span>
-            <span class="lv-circle" id="ui-party-lv">1</span>
             <span class="char-label" id="ui-front-name">✦ 蛍</span>
             <div class="bar-track">
               <div class="bar-ghost" id="ui-front-ghost" style="width:100%;"></div>
@@ -71,7 +72,6 @@
           </div>
           <div class="hp-row">
             <span class="badge-pos pos-back">後衛</span>
-            <span style="width:16px;"></span>
             <span class="char-label" id="ui-back-name">✦ 仁部</span>
             <div class="bar-track">
               <div class="bar-ghost" id="ui-back-ghost" style="width:100%;"></div>
@@ -115,9 +115,47 @@
 <script src="game.js"></script>
 <script src="ui.js"></script>
 <script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js');
-  }
+  (function() {
+    const svg = '<svg xmlns="http://w3.org" viewBox="0 0 512 512">' +
+      '<rect width="512" height="512" rx="112" fill="#C89B92"/>' +
+      '<circle cx="256" cy="256" r="158" fill="none" stroke="#FFFFFF" stroke-width="24" opacity="0.9"/>' +
+      '<path d="M256 168 L280 232 L344 256 L280 280 L256 344 L232 280 L168 256 L232 232 Z" fill="#FFFFFF"/>' +
+      '</svg>';
+    const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 192;
+      canvas.height = 192;
+      canvas.getContext('2d').drawImage(img, 0, 0, 192, 192);
+      const pngUrl = canvas.toDataURL('image/png');
+
+      const appleLink = document.createElement('link');
+      appleLink.rel = 'apple-touch-icon';
+      appleLink.href = pngUrl;
+      document.head.appendChild(appleLink);
+
+      const manifest = {
+        name: 'まよいぼしの遺跡',
+        short_name: 'まよいぼし',
+        start_url: location.href,
+        display: 'standalone',
+        orientation: 'landscape',
+        background_color: '#F4ECE1',
+        theme_color: '#C89B92',
+        icons: [
+          { src: pngUrl, sizes: '192x192', type: 'image/png' }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      const manifestLink = document.createElement('link');
+      manifestLink.rel = 'manifest';
+      manifestLink.href = URL.createObjectURL(blob);
+      document.head.appendChild(manifestLink);
+    };
+    img.src = iconUrl;
+  })();
 </script>
 </body>
 </html>
