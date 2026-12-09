@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>✦ まよいぼしの遺跡 ✦</title>
 <link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="theme-color" content="#2B4C7E">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -18,7 +19,10 @@
     <section class="glass-panel">
       <div class="panel-title">
         <span><span class="star">✦</span>探索状況</span>
-        <button class="btn btn-mini" style="color:var(--text-sub);" onclick="resetGameData()">✧ はじめから ✧</button>
+        <div class="header-actions">
+          <button class="btn btn-mini install-app-btn" id="install-app-btn" type="button">✦ WEBアプリをインストール</button>
+          <button class="btn btn-mini" style="color:var(--text-sub);" onclick="resetGameData()">✧ はじめから ✧</button>
+        </div>
       </div>
       <div class="status-pills">
         <span class="pill"><span class="star">✦</span><span id="ui-day">1日目</span></span>
@@ -145,5 +149,6 @@
 <script src="game.js"></script>
 <script src="battle.js"></script>
 <script src="ui.js"></script>
+<script src="pwa.js"></script>
 </body>
 </html>
