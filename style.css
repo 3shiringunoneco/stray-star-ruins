@@ -42,7 +42,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 8px;
+  padding: 6px;
   font-size: 13px;
   position: relative;
 }
@@ -59,8 +59,8 @@ body::before {
 
 .app-grid {
   display: grid;
-  grid-template-columns: 34% 1fr;
-  gap: 8px;
+  grid-template-columns: 33% 1fr;
+  gap: 6px;
   width: 100%;
   height: 100%;
   max-width: 1200px;
@@ -70,14 +70,14 @@ body::before {
 .col-left {
   display: grid;
   grid-template-rows: auto 1fr;
-  gap: 8px;
+  gap: 6px;
   min-height: 0;
 }
 
 .col-right {
   display: grid;
-  grid-template-rows: 64% 1fr;
-  gap: 8px;
+  grid-template-rows: 66% 1fr;
+  gap: 6px;
   min-height: 0;
 }
 
@@ -88,7 +88,7 @@ body::before {
   border: 1px solid var(--glass-border);
   border-radius: 12px;
   box-shadow: var(--glass-shadow);
-  padding: 8px;
+  padding: 7px 8px;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -101,12 +101,12 @@ body::before {
 }
 
 .panel-title {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: bold;
   color: var(--ash-blue-dark);
   border-bottom: 1px dashed rgba(109, 136, 158, 0.4);
   padding-bottom: 4px;
-  margin-bottom: 6px;
+  margin-bottom: 5px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -123,7 +123,7 @@ body::before {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  margin-bottom: 6px;
+  margin-bottom: 5px;
 }
 
 .pill {
@@ -132,7 +132,7 @@ body::before {
   padding: 2px 7px;
   border-radius: 20px;
   font-weight: bold;
-  font-size: 10.5px;
+  font-size: 10px;
   color: var(--text-main);
   white-space: nowrap;
   display: inline-flex;
@@ -143,18 +143,18 @@ body::before {
   background: rgba(255, 255, 255, 0.75);
   border: 1px solid var(--accent-beige);
   border-radius: 8px;
-  padding: 5px 8px;
+  padding: 4px 7px;
   margin-bottom: 5px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
 }
 
 .light-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: bold;
   color: var(--ash-blue-dark);
   gap: 4px;
@@ -163,16 +163,16 @@ body::before {
 .mini-bag-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  margin-bottom: 6px;
+  gap: 3px;
+  margin-bottom: 5px;
 }
 
 .bag-chip {
   background: #FAF8F5;
   border: 1px solid var(--accent-beige);
   border-radius: 6px;
-  padding: 2px 6px;
-  font-size: 10px;
+  padding: 2px 5px;
+  font-size: 9.5px;
   font-weight: bold;
   display: inline-flex;
   align-items: center;
@@ -180,7 +180,7 @@ body::before {
 
 .top-actions {
   display: flex;
-  gap: 6px;
+  gap: 5px;
 }
 
 button, .btn {
@@ -189,7 +189,7 @@ button, .btn {
   background: var(--glass-bg-strong);
   border: 1px solid var(--accent-beige-dark);
   border-radius: 8px;
-  padding: 6px 8px;
+  padding: 5px 8px;
   font-weight: bold;
   font-size: 11px;
   cursor: pointer;
@@ -242,11 +242,11 @@ button:disabled {
   background: rgba(255, 255, 255, 0.85);
   border: 1px solid var(--accent-beige-dark);
   border-radius: 8px;
-  padding: 5px 9px;
+  padding: 4px 8px;
   font-size: 11px;
   font-weight: bold;
   color: var(--text-main);
-  margin-bottom: 6px;
+  margin-bottom: 5px;
   flex-shrink: 0;
   white-space: nowrap;
   overflow: hidden;
@@ -255,17 +255,17 @@ button:disabled {
 
 .atelier-tabs {
   display: flex;
-  gap: 5px;
-  margin-bottom: 6px;
+  gap: 4px;
+  margin-bottom: 5px;
   flex-shrink: 0;
 }
 
 .tab-btn {
   flex: 1;
-  padding: 5px 4px;
-  font-size: 10.5px;
+  padding: 4px 3px;
+  font-size: 10px;
   font-weight: bold;
-  border-radius: 8px;
+  border-radius: 7px;
   background: rgba(255, 255, 255, 0.65);
   color: var(--text-sub);
   border: 1px solid var(--accent-beige-dark);
@@ -283,7 +283,7 @@ button:disabled {
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
   padding-right: 2px;
 }
 
@@ -309,8 +309,8 @@ button:disabled {
   background: rgba(255, 255, 255, 0.88);
   border: 1px solid var(--accent-beige-dark);
   border-radius: 8px;
-  padding: 5px 8px;
-  font-size: 11px;
+  padding: 5px 7px;
+  font-size: 10.5px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -324,10 +324,11 @@ button:disabled {
 }
 
 .item-sub {
-  font-size: 10px;
+  font-size: 9.5px;
   color: var(--text-sub);
 }
 
+/* 右上：見やすく拡大した 13×7 正方形グリッドマップ */
 .map-wrapper {
   flex: 1;
   display: flex;
@@ -336,33 +337,32 @@ button:disabled {
   background: linear-gradient(145deg, rgba(109, 136, 158, 0.08) 0%, rgba(230, 213, 184, 0.25) 100%);
   border: 1.5px solid rgba(109, 136, 158, 0.35);
   border-radius: 10px;
-  box-shadow: inset 0 2px 8px rgba(78, 104, 125, 0.08);
-  padding: 5px;
-  margin-bottom: 6px;
+  padding: 3px;
+  margin-bottom: 5px;
   overflow: hidden;
   container-type: size;
 }
 
 .grid-board {
   display: grid;
-  grid-template-columns: repeat(17, 1fr);
-  grid-template-rows: repeat(9, 1fr);
+  grid-template-columns: repeat(13, 1fr);
+  grid-template-rows: repeat(7, 1fr);
   gap: 2px;
-  aspect-ratio: 17 / 9;
-  width: min(100cqw, calc(100cqh * 17 / 9));
-  height: min(100cqh, calc(100cqw * 9 / 17));
+  aspect-ratio: 13 / 7;
+  width: min(100cqw, calc(100cqh * 13 / 7));
+  height: min(100cqh, calc(100cqw * 7 / 13));
 }
 
 .tile {
   aspect-ratio: 1 / 1;
-  border-radius: 4px;
+  border-radius: 5px;
   border: 1px solid var(--accent-beige);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: bold;
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.88);
   min-width: 0;
   min-height: 0;
 }
@@ -374,14 +374,14 @@ button:disabled {
 
 .tile.reachable-fog {
   background: var(--ash-blue-pale);
-  border: 1px dashed var(--ash-blue);
+  border: 1.5px dashed var(--ash-blue);
   color: var(--ash-blue-dark);
-  font-size: 9px;
+  font-size: 11px;
   cursor: pointer;
 }
 
 .tile.explored {
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.9);
   border: 1px solid var(--accent-beige-dark);
   color: var(--text-main);
   cursor: pointer;
@@ -389,14 +389,23 @@ button:disabled {
 
 .tile.current {
   background: var(--pink-beige-pale);
-  border: 1.5px solid var(--ash-blue-dark);
+  border: 2px solid var(--ash-blue-dark);
   color: var(--ash-blue-dark);
+}
+
+/* 崩れた壁（迂回ギミック） */
+.tile.wall {
+  background: rgba(116, 107, 96, 0.28);
+  border: 1px solid rgba(116, 107, 96, 0.45);
+  color: var(--text-sub);
+  font-size: 10px;
+  cursor: default;
 }
 
 .hp-battle-strip {
   display: grid;
   grid-template-columns: 1.2fr 1fr;
-  gap: 6px;
+  gap: 5px;
   flex-shrink: 0;
 }
 
@@ -404,7 +413,7 @@ button:disabled {
   background: rgba(255, 255, 255, 0.88);
   border: 1px solid var(--accent-beige);
   border-radius: 8px;
-  padding: 4px 8px;
+  padding: 4px 7px;
   font-size: 10.5px;
   display: flex;
   flex-direction: column;
@@ -487,8 +496,8 @@ button:disabled {
 
 .log-and-actions {
   display: grid;
-  grid-template-columns: 1fr 196px;
-  gap: 6px;
+  grid-template-columns: 1fr 192px;
+  gap: 5px;
   height: 100%;
   min-height: 0;
 }
@@ -497,13 +506,13 @@ button:disabled {
   background: rgba(255, 255, 255, 0.78);
   border: 1px solid rgba(109, 136, 158, 0.25);
   border-radius: 8px;
-  padding: 6px 8px;
+  padding: 5px 7px;
   overflow-y: auto;
-  font-size: 11px;
-  line-height: 1.45;
+  font-size: 10.5px;
+  line-height: 1.4;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
 }
 
 .log-line {
@@ -519,7 +528,7 @@ button:disabled {
   background: #FAF8F5;
   border: 1px dashed var(--accent-beige-dark);
   border-left: 2px solid var(--ash-blue-dark);
-  padding: 3px 6px;
+  padding: 2px 6px;
   border-radius: 4px;
 }
 
@@ -527,7 +536,7 @@ button:disabled {
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr 1fr;
-  gap: 5px;
+  gap: 4px;
 }
 
 .name-hotaru { color: var(--pink-beige-dark); font-weight: bold; }
