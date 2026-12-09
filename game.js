@@ -31,10 +31,26 @@ let state = {
 
 function loadSave() {
   try {
-    const raw = localStorage.getItem('mayoiboshi_ruins_save_v2');
-    if (raw) return Object.assign({}, DEFAULT_SAVE, JSON.parse(raw));
+    const raw = localStorage.getItem('mayoiboshi_ruins_save_v3');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        day: parsed.day || 1,
+        bestFloor: parsed.bestFloor || 1,
+        compassLv: parsed.compassLv || 1,
+        kuzuPoint: parsed.kuzuPoint || 0,
+        warehouse: Object.assign({ mat_dust: 2, mat_herb: 1, heal_salve: 1, bomb_flam: 1 }, parsed.warehouse || {}),
+        miyaseMetCount: parsed.miyaseMetCount || 0
+      };
+    }
   } catch (e) {}
   return JSON.parse(JSON.stringify(DEFAULT_SAVE));
+}
+
+function persistSave() {
+  try {
+    localStorage.setItem('mayoiboshi_ruins_save_v3', JSON.stringify(save));
+  } catch (e) {}
 }
 
 function persistSave() {
