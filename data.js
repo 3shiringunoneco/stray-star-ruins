@@ -1,5 +1,5 @@
 const ITEM_DB = {
-  heal_herb: { id: 'heal_herb', name: '星露の薬草', type: 'consumable', desc: '味方全体のHPを10回復', icon: '✦' },
+  heal_herb: { id: 'heal_herb', name: '星露の薬草', type: 'consumable', desc: '味方全体のHPを12回復', icon: '✦' },
   bomb_flam: { id: 'bomb_flam', name: 'フラム', type: 'consumable', desc: '敵に16の固定ダメージ', icon: '✦' },
   mat_dust:  { id: 'mat_dust',  name: '星屑の欠片', type: 'material',   desc: '光輝の回復や遺物調合に使う光の粒', icon: '✧' },
   mat_moss:  { id: 'mat_moss',  name: '硝子の苔',   type: 'material',   desc: '透き通った繊維を持つ不思議な苔', icon: '✧' },
@@ -14,10 +14,10 @@ const RELIC_DB = {
 };
 
 const ENEMIES = [
-  { name: '霧の徘徊者', hp: 16, atk: 4, drop: 'mat_dust' },
-  { name: '硝子殻の甲虫', hp: 22, atk: 5, drop: 'mat_moss' },
-  { name: '迷い時計の影', hp: 26, atk: 6, drop: 'mat_gear' },
-  { name: '深淵の星守（階層主）', hp: 38, atk: 7, drop: 'mat_gear', isBoss: true }
+  { name: '霧の徘徊者', hp: 12, atk: 4, exp: 10, drop: 'mat_dust' },
+  { name: '硝子殻の甲虫', hp: 18, atk: 6, exp: 16, drop: 'mat_moss' },
+  { name: '迷い時計の影', hp: 25, atk: 8, exp: 24, drop: 'mat_gear' },
+  { name: '深淵の星守（階層主）', hp: 42, atk: 10, exp: 50, drop: 'mat_gear', isBoss: true }
 ];
 
 const KUZU_IDLE_LINES = [
