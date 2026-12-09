@@ -17,6 +17,7 @@
     <section class="glass-panel">
       <div class="panel-title">
         <span><span class="star">✦</span>探索状況</span>
+        <button class="btn btn-mini" style="color:var(--text-sub);" onclick="resetGameData()">✧ リセット ✧</button>
       </div>
       <div class="status-pills">
         <span class="pill"><span class="star">✦</span><span id="ui-day">1日目</span></span>
@@ -26,7 +27,7 @@
 
       <div class="light-gauge-box">
         <div class="light-header">
-          <span><span class="star">✦</span>光輝 <span id="ui-light-text">14 / 14</span></span>
+          <span><span class="star">✦</span>ランタンの光輝 <span id="ui-light-text">14 / 14</span></span>
           <button class="btn btn-mini" id="btn-recover-light" onclick="recoverLightWithDust()">✦ 補給 (+5) ✦</button>
         </div>
         <div class="bar-track"><div class="bar-fill-blue" id="ui-light-bar" style="width:100%;"></div></div>
@@ -38,14 +39,13 @@
     </section>
 
     <section class="glass-panel atelier-card">
-      <div class="panel-title">
-        <span><span class="star">✦</span>アトリエ</span>
-        <span style="font-size:10.5px; font-weight:bold; color:var(--ash-blue-dark);" id="ui-kuzu-pt">0 枚</span>
+      <div class="panel-title" style="justify-content:flex-start; gap:6px; overflow:hidden;">
+        <span style="flex-shrink:0;"><span class="star">✦</span>アトリエ</span>
+        <span id="ui-kuzuboshi" style="font-size:10px; font-weight:normal; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">✦ くずぼし「暇ですねえ……」</span>
       </div>
-      <div class="kuzuboshi-line" id="ui-kuzuboshi">くずぼし「暇ですねえ……」</div>
       <div class="atelier-tabs">
         <div class="tab-btn active" id="tab-relics" onclick="switchAtelierTab('relics')">✦ ランタン強化</div>
-        <div class="tab-btn" id="tab-exchange" onclick="switchAtelierTab('exchange')">✦ アイテム引換所</div>
+        <div class="tab-btn" id="tab-exchange" onclick="switchAtelierTab('exchange')">✦ 交換所（0枚）</div>
       </div>
       <div class="scroll-area" id="ui-atelier-content"></div>
     </section>
@@ -83,7 +83,7 @@
 
         <div class="hp-box" id="ui-enemy-box">
           <div class="hp-row">
-            <span style="font-weight:bold; color:var(--pink-beige-dark);" id="ui-enemy-name">✦ 静寂</span>
+            <span style="font-weight:bold; color:var(--pink-beige-dark); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="ui-enemy-name">✦ 静寂</span>
             <span class="hp-num" style="color:var(--pink-beige-dark);" id="ui-enemy-hp">-- / --</span>
           </div>
           <div class="hp-row">
@@ -92,7 +92,6 @@
               <div class="bar-fill-danger" id="ui-enemy-bar" style="width:0%;"></div>
             </div>
           </div>
-          <div style="font-size:10px; color:var(--text-sub);" id="ui-enemy-sub"></div>
         </div>
       </div>
     </section>
@@ -108,6 +107,36 @@
         </div>
       </div>
     </section>
+  </div>
+</div>
+
+<!-- OP（ノベル風・前作オマージュ） -->
+<div class="op-screen" id="ui-op-screen" style="display:none;" onclick="nextOpStep()">
+  <div class="op-title-pill">✦ まよいぼしの遺跡 ✦</div>
+  <div class="op-dialog-box">
+    <div class="op-speaker" id="ui-op-speaker">✦ 蛍</div>
+    <div class="op-text" id="ui-op-text"></div>
+    <div class="op-footer">
+      <span id="ui-op-progress">タップして次へ ・ (1/7)</span>
+      <button class="btn btn-mini" onclick="event.stopPropagation(); skipOp();">スキップ ▸▸</button>
+    </div>
+  </div>
+</div>
+
+<!-- ED後リザルトモーダル -->
+<div class="modal-overlay" id="ui-result-modal" style="display:none;">
+  <div class="modal-card">
+    <div style="font-weight:bold; font-size:14px; color:var(--ash-blue-dark); margin-bottom:6px;">
+      ✦ まよいぼしの遺跡 踏破達成 ✦
+    </div>
+    <div style="font-size:11px; color:var(--text-sub); margin-bottom:10px;">
+      最深部の守護者を退け、遺跡の踏破に成功しました！
+    </div>
+    <div class="result-stats" id="ui-result-stats"></div>
+    <div style="display:flex; flex-direction:column; gap:6px; margin-top:12px;">
+      <button class="btn btn-primary" onclick="closeResultAndReturn()">✦ アトリエへ帰還して続ける ✦</button>
+      <button class="btn btn-soft" onclick="resetGameData()">✧ リセット（最初から） ✧</button>
+    </div>
   </div>
 </div>
 
