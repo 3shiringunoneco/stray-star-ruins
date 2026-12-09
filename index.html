@@ -3,7 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>✦ 蛍と仁部の辺境探索記 ✦</title>
+<title>✦ まよいぼしの遺跡 ✦</title>
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -19,13 +22,14 @@
       <div class="status-pills">
         <span class="pill"><span class="star">✦</span><span id="ui-day">1日目</span></span>
         <span class="pill"><span class="star">✦</span><span id="ui-location">星見のアトリエ</span></span>
+        <span class="pill"><span class="star">✦</span><span id="ui-level">Lv.1</span></span>
         <span class="pill"><span class="star">✦</span>遺物：<span id="ui-relic-name">欠けた羅針盤</span></span>
       </div>
 
       <!-- 光輝ゲージ ＋ 星屑の欠片で回復 -->
       <div class="light-gauge-box">
         <div class="light-header">
-          <span><span class="star">✦</span>光輝（視界） <span id="ui-light-text">25 / 25</span></span>
+          <span><span class="star">✦</span>光輝（視界） <span id="ui-light-text">20 / 20</span></span>
           <button class="btn btn-mini" id="btn-recover-light" onclick="recoverLightWithDust()">✦ 星屑で回復 (+10)</button>
         </div>
         <div class="bar-track"><div class="bar-fill-blue" id="ui-light-bar" style="width:100%;"></div></div>
@@ -57,11 +61,11 @@
     </section>
   </div>
 
-  <!-- 右カラム：上段（17×9正方形マップ ＋ 自陣＆敵HPバー）／下段（広々ログ ＋ 4コマンド） -->
+  <!-- 右カラム：上段（13×7正方形マップ ＋ 自陣＆敵HPバー）／下段（広々ログ ＋ 4コマンド） -->
   <div class="col-right">
     <section class="glass-panel">
       <div class="panel-title">
-        <span id="ui-map-header"><span class="star">✦</span>星見のアトリエ</span>
+        <span id="ui-map-header"><span class="star">✦</span>まよいぼしの遺跡</span>
         <span id="ui-map-hint" style="font-size:10px; font-weight:normal; color:var(--text-sub);">準備ができたら遺跡へ出発</span>
       </div>
 
@@ -74,13 +78,13 @@
             <span class="badge-pos pos-front">前衛</span>
             <span class="char-label" id="ui-front-name">✦ 蛍</span>
             <div class="bar-track"><div class="bar-fill-pink" id="ui-front-bar" style="width:100%;"></div></div>
-            <span class="hp-num" id="ui-front-hp">30/30</span>
+            <span class="hp-num" id="ui-front-hp">14/14</span>
           </div>
           <div class="hp-row">
             <span class="badge-pos pos-back">後衛</span>
             <span class="char-label" id="ui-back-name">✦ 仁部</span>
             <div class="bar-track"><div class="bar-fill-blue" id="ui-back-bar" style="width:100%;"></div></div>
-            <span class="hp-num" id="ui-back-hp">24/24</span>
+            <span class="hp-num" id="ui-back-hp">11/11</span>
           </div>
         </div>
 
@@ -118,4 +122,3 @@
 <script src="ui.js"></script>
 </body>
 </html>
-
