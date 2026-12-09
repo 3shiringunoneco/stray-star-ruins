@@ -328,7 +328,6 @@ button:disabled {
   color: var(--text-sub);
 }
 
-/* 右上：見やすく拡大した 13×7 正方形グリッドマップ */
 .map-wrapper {
   flex: 1;
   display: flex;
@@ -393,13 +392,33 @@ button:disabled {
   color: var(--ash-blue-dark);
 }
 
-/* 崩れた壁（迂回ギミック） */
 .tile.wall {
-  background: rgba(116, 107, 96, 0.28);
-  border: 1px solid rgba(116, 107, 96, 0.45);
-  color: var(--text-sub);
-  font-size: 10px;
+  background: #DFD2C0;
+  border: 1px solid #C8B28E;
   cursor: default;
+}
+
+@keyframes tileRevealPop {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.4;
+    box-shadow: 0 0 0 0 rgba(109, 136, 158, 0.65);
+  }
+  55% {
+    transform: scale(1.08);
+    opacity: 1;
+    box-shadow: 0 0 0 6px rgba(109, 136, 158, 0);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+    box-shadow: 0 0 0 0 rgba(109, 136, 158, 0);
+  }
+}
+
+.tile.just-revealed {
+  animation: tileRevealPop 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 2;
 }
 
 .hp-battle-strip {
@@ -433,6 +452,20 @@ button:disabled {
   gap: 5px;
 }
 
+.lv-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ash-blue-dark);
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
 .char-label {
   font-weight: bold;
   min-width: 42px;
@@ -464,6 +497,7 @@ button:disabled {
 }
 
 .bar-track {
+  position: relative;
   flex: 1;
   height: 7px;
   background: rgba(109, 136, 158, 0.14);
@@ -473,25 +507,41 @@ button:disabled {
   min-width: 36px;
 }
 
+.bar-ghost {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  background: rgba(200, 123, 126, 0.38);
+  border-radius: 4px;
+  transition: width 0.45s ease 0.35s;
+}
+
 .bar-fill-pink {
+  position: relative;
+  z-index: 1;
   height: 100%;
   background: linear-gradient(90deg, var(--pink-beige-dark) 0%, var(--pink-beige) 100%);
   border-radius: 4px;
-  transition: width 0.25s ease;
+  transition: width 0.12s ease-out;
 }
 
 .bar-fill-blue {
+  position: relative;
+  z-index: 1;
   height: 100%;
   background: linear-gradient(90deg, var(--ash-blue-dark) 0%, var(--ash-blue-light) 100%);
   border-radius: 4px;
-  transition: width 0.25s ease;
+  transition: width 0.12s ease-out;
 }
 
 .bar-fill-danger {
+  position: relative;
+  z-index: 1;
   height: 100%;
   background: var(--danger);
   border-radius: 4px;
-  transition: width 0.25s ease;
+  transition: width 0.12s ease-out;
 }
 
 .log-and-actions {
@@ -541,4 +591,3 @@ button:disabled {
 
 .name-hotaru { color: var(--pink-beige-dark); font-weight: bold; }
 .name-nibe { color: var(--ash-blue-dark); font-weight: bold; }
-
