@@ -1,7 +1,8 @@
 function renderAll() {
   document.getElementById('ui-day').textContent = save.day + '日目';
   document.getElementById('ui-location').textContent =
-    state.mode === 'atelier' ? '星見のアトリエ' : '不思議な遺跡 ' + state.floor + 'F';
+    state.mode === 'atelier' ? '星見のアトリエ' : 'まよいぼしの遺跡 ' + state.floor + 'F';
+  document.getElementById('ui-level').textContent = 'Lv.' + state.level;
 
   const eq = save.equippedRelic ? RELIC_DB[save.equippedRelic] : null;
   document.getElementById('ui-relic-name').textContent = eq ? eq.name.replace(/ Lv.\d/, '') : 'なし';
@@ -77,10 +78,11 @@ function renderAll() {
   logBox.scrollTop = logBox.scrollHeight;
 
   const inBattle = (state.mode === 'explore' && !!state.enemy);
+  const isFullHp = (state.hotaru.hp >= state.hotaru.maxHp && state.nibe.hp >= state.nibe.maxHp);
   document.getElementById('btn-cmd-atk').disabled = !inBattle;
-  document.getElementById('btn-cmd-heal').disabled = (pool.heal_herb || 0) <= 0;
+  document.getElementById('btn-cmd-heal').disabled = (pool.heal_herb || 0) <= 0 || isFullHp;
   document.getElementById('btn-cmd-bomb').disabled = !inBattle || (state.bag.bomb_flam || 0) <= 0;
-  document.getElementById('btn-cmd-swap').disabled = (state.mode !== 'explore');
+  document.getElementById('btn-cmd-swap').disabled = (state.mode !== 'explore') || state.swapCooldown;
 }
 
 function renderMapArea() {
@@ -93,7 +95,7 @@ function renderMapArea() {
     hint.textContent = '左下のカードで遺物調合・持ち込み設定ができます';
     area.innerHTML =
       '<div style="text-align:center; padding:12px; display:flex; flex-direction:column; gap:8px; align-items:center;">' +
-      '<div style="font-weight:bold; color:var(--ash-blue-dark);">✦ 入るたびに形を変える不思議な遺跡（17×9・全3F） ✦</div>' +
+      '<div style="font-weight:bold; color:var(--ash-blue-dark);">✦ 入るたびに形を変える『まよいぼしの遺跡』（全3F） ✦</div>' +
       '<div style="font-size:11px; color:var(--text-sub); line-height:1.6;">' +
       '最大到達階層：<strong>' + save.bestFloor + 'F</strong> ／ 宮瀬遭遇回数：<strong>' + save.miyaseMetCount + '回</strong> ／ 図鑑発見数：<strong>' + save.discoveredZukan.length + ' / ' + Object.keys(ITEM_DB).length + '種</strong>' +
       '</div>' +
@@ -102,21 +104,23 @@ function renderMapArea() {
     return;
   }
 
-  header.innerHTML = '<span class="star">✦</span>不思議な遺跡 第' + state.floor + '階層（全' + state.maxFloors + 'F）';
+  header.innerHTML = '<span class="star">✦</span>まよいぼしの遺跡 第' + state.floor + '階層（全' + state.maxFloors + 'F）';
   hint.textContent = state.enemy ? '戦闘中！下のコマンドを選択' : '点線マスをタップして開拓';
 
   const icons = {
     start: '⌂', empty: '·', gather: '✧', treasure: '◈',
-    rest: '♨', event: '？', enemy: '⚔', stairs: '▼', altar: '✦'
+    rest: '♨', event: '？', enemy: '⚔', stairs: '▼', altar: '✦', wall: '■'
   };
 
   let html = '<div class="grid-board">';
-  for (let r = 0; r < 9; r++) {
-    for (let c = 0; c < 17; c++) {
+  for (let r = 0; r < 7; r++) {
+    for (let c = 0; c < 13; c++) {
       const tile = state.grid[r][c];
       const isCur = (r === state.pos.r && c === state.pos.c);
       if (isCur) {
         html += '<div class="tile current">✦</div>';
+      } else if (tile.revealed && tile.type === 'wall') {
+        html += '<div class="tile wall">■</div>';
       } else if (tile.revealed) {
         html += '<div class="tile explored" onclick="onTileClick(' + r + ',' + c + ')">' + icons[tile.type] + '</div>';
       } else if (isAdjacent(r, c)) {
@@ -157,7 +161,7 @@ function renderAtelierContent() {
     container.innerHTML = html;
   } else if (state.atelierTab === 'craft') {
     const recipes = [
-      { id: 'heal_herb', name: '星露の薬草（全体HP+10）', req: '必要：硝子の苔×1', ok: (save.warehouse.mat_moss || 0) >= 1 },
+      { id: 'heal_herb', name: '星露の薬草（全体HP+12）', req: '必要：硝子の苔×1', ok: (save.warehouse.mat_moss || 0) >= 1 },
       { id: 'bomb_flam', name: 'フラム（敵16ダメ）', req: '必要：星屑の欠片×1', ok: (save.warehouse.mat_dust || 0) >= 1 }
     ];
     container.innerHTML = recipes.map(function(rc) {
