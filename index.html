@@ -4,13 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>✦ まよいぼしの遺跡 ✦</title>
-<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="まよいぼし">
 <link rel="stylesheet" href="style.css">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
 
@@ -19,7 +17,7 @@
     <section class="glass-panel">
       <div class="panel-title">
         <span><span class="star">✦</span>探索状況</span>
-        <button class="btn btn-mini" style="color:var(--text-sub);" onclick="resetGameData()">✧ リセット ✧</button>
+        <button class="btn btn-mini" style="color:var(--text-sub);" onclick="resetGameData()">✧ はじめから ✧</button>
       </div>
       <div class="status-pills">
         <span class="pill"><span class="star">✦</span><span id="ui-day">1日目</span></span>
@@ -29,7 +27,7 @@
 
       <div class="light-gauge-box">
         <div class="light-header">
-          <span><span class="star">✦</span>ランタンの光輝 <span id="ui-light-text">14 / 14</span></span>
+          <span><span class="star">✦</span>ランタンの光輝 <span id="ui-light-text">15 / 15</span></span>
           <button class="btn btn-mini" id="btn-recover-light" onclick="recoverLightWithDust()">✦ 補給 (+5) ✦</button>
         </div>
         <div class="bar-track"><div class="bar-fill-blue" id="ui-light-bar" style="width:100%;"></div></div>
@@ -137,7 +135,7 @@
     <div class="result-stats" id="ui-result-stats"></div>
     <div style="display:flex; flex-direction:column; gap:6px; margin-top:12px;">
       <button class="btn btn-primary" onclick="closeResultAndReturn()">✦ アトリエへ帰還して続ける ✦</button>
-      <button class="btn btn-soft" onclick="resetGameData()">✧ リセット（最初から） ✧</button>
+      <button class="btn btn-soft" onclick="resetGameData()">✧ はじめから ✧</button>
     </div>
   </div>
 </div>
@@ -146,54 +144,5 @@
 <script src="game.js"></script>
 <script src="battle.js"></script>
 <script src="ui.js"></script>
-<script>
-  (function() {
-    const svg = '<svg xmlns="http://w3.org" viewBox="0 0 512 512">' +
-      '<rect width="512" height="512" rx="112" fill="#C89B92"/>' +
-      '<circle cx="256" cy="256" r="158" fill="none" stroke="#FFFFFF" stroke-width="24" opacity="0.9"/>' +
-      '<path d="M256 168 L280 232 L344 256 L280 280 L256 344 L232 280 L168 256 L232 232 Z" fill="#FFFFFF"/>' +
-      '</svg>';
-    const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-
-    const img = new Image();
-    img.onload = function() {
-      const canvas = document.createElement('canvas');
-      canvas.width = 192;
-      canvas.height = 192;
-      canvas.getContext('2d').drawImage(img, 0, 0, 192, 192);
-      const pngUrl = canvas.toDataURL('image/png');
-
-      const appleLink = document.createElement('link');
-      appleLink.rel = 'apple-touch-icon';
-      appleLink.href = pngUrl;
-      document.head.appendChild(appleLink);
-
-      const manifest = {
-        name: 'まよいぼしの遺跡',
-        short_name: 'まよいぼし',
-        start_url: location.href,
-        display: 'standalone',
-        orientation: 'landscape',
-        background_color: '#F4ECE1',
-        theme_color: '#C89B92',
-        icons: [
-          { src: pngUrl, sizes: '192x192', type: 'image/png' }
-        ]
-      };
-      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-      const manifestLink = document.createElement('link');
-      manifestLink.rel = 'manifest';
-      manifestLink.href = URL.createObjectURL(blob);
-      document.head.appendChild(manifestLink);
-    };
-    img.src = iconUrl;
-  })();
-</script>
-<script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js');
-  }
-</script>
-
 </body>
 </html>
