@@ -1,285 +1,225 @@
-// battle.js - ターン制コマンドバトル＆報酬計算ロジック
+function startBattle(isBoss) {
+  const base = isBoss ? ENEMIES[3] : ENEMIES[Math.min(state.floor - 1, 2)];
+  const scale = (state.floor - 1);
+  state.enemy = {
+    name: base.name,
+    hp: base.hp + scale * 6,
+    maxHp: base.hp + scale * 6,
+    atk: base.atk + scale * 2 + (state.light === 0 ? 2 : 0),
+    exp: base.exp + scale * 6,
+    drop: base.drop,
+    isBoss: !!base.isBoss
+  };
+  state.swapLeft = 3;
+  state.swapCooldown = false;
+  addLog('✦ 「' + state.enemy.name + '」が現れた！', 'event');
+}
 
-const BattleSystem = {
-  state: null,
+function startReaperBattle() {
+  state.enemy = {
+    name: '深淵の刈り取り手',
+    hp: 99,
+    maxHp: 99,
+    atk: 14,
+    exp: 80,
+    drop: 'mat_dust',
+    isBoss: false
+  };
+  state.swapLeft = 3;
+  state.swapCooldown = false;
+}
 
-  // 戦闘開始
-  start(tileData, onBattleEnd) {
-    const enemyCount = Math.min(3, 1 + Math.floor(Math.random() * (tileData.difficulty >= 4 ? 3 : 2)));
-    const enemies = [];
+function getFrontBaseDamage() {
+  const lvBonus = (state.level - 1) * 2;
+  return (state.frontChar === 'hotaru' ? 6 : 4) + lvBonus;
+}
 
-    if (tileData.type === "boss") {
-      const boss = MONSTERS["demon_lord"];
-      enemies.push({ ...boss, uid: "boss_0", maxHp: boss.hp });
-    } else {
-      for (let i = 0; i < enemyCount; i++) {
-        const pool = tileData.enemies;
-        const mId = pool[Math.floor(Math.random() * pool.length)];
-        const template = MONSTERS[mId];
-        enemies.push({
-          ...template,
-          uid: `${mId}_${i}`,
-          maxHp: template.hp
-        });
-      }
+function battleAttack() {
+  if (!state.enemy) return;
+  const dmg = getFrontBaseDamage();
+
+  if (state.frontChar === 'hotaru') {
+    const line = pickRandom(BATTLE_LINES.hotaruAtk);
+    addLog('<span class="name-hotaru">蛍</span>' + line + ' 大剣の斬撃！（' + dmg + 'ダメージ）', 'hotaru');
+    state.enemy.hp = Math.max(0, state.enemy.hp - dmg);
+
+    if (state.enemy.hp > 0 && Math.random() < 0.25) {
+      const assist = 2 + Math.floor((state.level - 1) / 2);
+      const aLine = pickRandom(BATTLE_LINES.nibeAssist);
+      state.enemy.hp = Math.max(0, state.enemy.hp - assist);
+      addLog('<span class="name-nibe">仁部</span>' + aLine + ' 後衛からの精密射撃！（＋' + assist + 'ダメージ）', 'nibe');
     }
-
-    this.state = {
-      active: true,
-      tile: tileData,
-      enemies: enemies,
-      turnIndex: 0,
-      turnOrder: [],
-      onBattleEnd: onBattleEnd,
-      logs: []
-    };
-
-    const names = enemies.map(e => e.name).join("、");
-    UI.addLog(`⚔️ ${names} が現れた！`, "battle");
-    this.startRound();
-  },
-
-  // ラウンド開始（素早さ順に行動順を決定）
-  startRound() {
-    if (!this.state || !this.state.active) return;
-
-    const actors = [];
-    Game.state.party.forEach((member, idx) => {
-      if (member.hp > 0) {
-        const stats = Game.getMemberStats(member);
-        actors.push({ type: "party", index: idx, spd: stats.spd + Math.random() * 3 });
-      }
-    });
-
-    this.state.enemies.forEach((enemy, idx) => {
-      if (enemy.hp > 0) {
-        actors.push({ type: "enemy", index: idx, spd: enemy.spd + Math.random() * 3 });
-      }
-    });
-
-    actors.sort((a, b) => b.spd - a.spd);
-    this.state.turnOrder = actors;
-    this.state.turnIndex = 0;
-
-    this.processNextTurn();
-  },
-
-  // 次の行動者を処理
-  processNextTurn() {
-    if (!this.state || !this.state.active) return;
-
-    if (this.checkBattleEnd()) return;
-
-    if (this.state.turnIndex >= this.state.turnOrder.length) {
-      this.startRound();
-      return;
-    }
-
-    const actor = this.state.turnOrder[this.state.turnIndex];
-
-    if (actor.type === "party") {
-      const member = Game.state.party[actor.index];
-      if (!member || member.hp <= 0) {
-        this.state.turnIndex++;
-        this.processNextTurn();
-        return;
-      }
-      UI.renderBattle(this.state, actor.index);
-    } else {
-      const enemy = this.state.enemies[actor.index];
-      if (!enemy || enemy.hp <= 0) {
-        this.state.turnIndex++;
-        this.processNextTurn();
-        return;
-      }
-      UI.renderBattle(this.state, -1);
-      setTimeout(() => this.executeEnemyAction(enemy), 550);
-    }
-  },
-
-  // プレイヤーのコマンド実行
-  executePlayerAction(actionType, itemId = null) {
-    if (!this.state || !this.state.active) return;
-
-    const actor = this.state.turnOrder[this.state.turnIndex];
-    if (!actor || actor.type !== "party") return;
-
-    const member = Game.state.party[actor.index];
-    const stats = Game.getMemberStats(member);
-    const aliveEnemies = this.state.enemies.filter(e => e.hp > 0);
-    if (aliveEnemies.length === 0) return;
-
-    const target = aliveEnemies[0];
-
-    if (actionType === "attack") {
-      const rawDmg = stats.atk - Math.floor(target.def * 0.5);
-      const dmg = Math.max(1, Math.floor(rawDmg * (0.9 + Math.random() * 0.2)));
-      target.hp = Math.max(0, target.hp - dmg);
-      UI.addLog(`${member.icon} ${member.name}の攻撃！ ${target.name}に ${dmg} のダメージ！`, "battle");
-      if (target.hp === 0) {
-        UI.addLog(`💥 ${target.name} を倒した！`, "battle");
-      }
-    } else if (actionType === "skill") {
-      if (member.mp < member.skill.mpCost) {
-        UI.addLog(`⚠️ MPが足りません！`, "system");
-        return;
-      }
-      member.mp -= member.skill.mpCost;
-
-      if (member.id === "lyra") {
-        // 全体魔法攻撃
-        UI.addLog(`${member.icon} ${member.name}の「${member.skill.name}」！`, "battle");
-        aliveEnemies.forEach(e => {
-          const dmg = Math.max(3, Math.floor((stats.matk * 1.4 - e.def * 0.3) * (0.9 + Math.random() * 0.2)));
-          e.hp = Math.max(0, e.hp - dmg);
-          UI.addLog(`✨ ${e.name}に ${dmg} の魔法ダメージ！`, "battle");
-          if (e.hp === 0) UI.addLog(`💥 ${e.name} を倒した！`, "battle");
-        });
-      } else if (member.id === "garrick") {
-        // 単体強攻撃
-        const dmg = Math.max(5, Math.floor((stats.atk * 1.65 - target.def * 0.25) * (0.95 + Math.random() * 0.15)));
-        target.hp = Math.max(0, target.hp - dmg);
-        UI.addLog(`${member.icon} ${member.name}の「${member.skill.name}」！ ${target.name}に ${dmg} の大ダメージ！`, "battle");
-        if (target.hp === 0) UI.addLog(`💥 ${target.name} を倒した！`, "battle");
-      } else if (member.id === "mina") {
-        // 全体小回復
-        const healVal = Math.floor(18 + stats.matk * 1.2);
-        UI.addLog(`${member.icon} ${member.name}の「${member.skill.name}」！ 味方全体のHPが ${healVal} 回復！`, "heal");
-        Game.state.party.forEach(p => {
-          if (p.hp > 0) {
-            const pStats = Game.getMemberStats(p);
-            p.hp = Math.min(pStats.maxHp, p.hp + healVal);
-          }
-        });
-      }
-    } else if (actionType === "item" && itemId) {
-      const item = ITEMS[itemId];
-      if (!item || (Game.state.inventory[itemId] || 0) <= 0) return;
-
-      Game.removeItem(itemId, 1);
-
-      if (item.category === "heal") {
-        // 最もHP割合が低い生存メンバーに使用
-        let lowest = null;
-        let lowestRatio = 2;
-        Game.state.party.forEach(p => {
-          if (p.hp > 0) {
-            const pStats = Game.getMemberStats(p);
-            const ratio = p.hp / pStats.maxHp;
-            if (ratio < lowestRatio) {
-              lowestRatio = ratio;
-              lowest = p;
-            }
-          }
-        });
-        if (lowest) {
-          const lStats = Game.getMemberStats(lowest);
-          if (item.healHp) lowest.hp = Math.min(lStats.maxHp, lowest.hp + item.healHp);
-          if (item.healMp) lowest.mp = Math.min(lStats.maxMp, lowest.mp + item.healMp);
-          UI.addLog(`🧪 ${member.name}は ${item.name} を使った！ ${lowest.name}が回復した！`, "heal");
-        }
-      } else if (item.category === "attack") {
-        UI.addLog(`💣 ${member.name}は ${item.name} を投げつけた！`, "battle");
-        aliveEnemies.forEach(e => {
-          const dmg = Math.max(5, Math.floor(item.damage * (0.95 + Math.random() * 0.15)));
-          e.hp = Math.max(0, e.hp - dmg);
-          UI.addLog(`🔥 ${e.name}に ${dmg} の爆発ダメージ！`, "battle");
-          if (e.hp === 0) UI.addLog(`💥 ${e.name} を倒した！`, "battle");
-        });
-      }
-    } else if (actionType === "flee") {
-      if (this.state.tile.type === "boss") {
-        UI.addLog(`⚠️ 魔王からは逃げられない！`, "system");
-        return;
-      }
-      if (Math.random() < 0.65) {
-        UI.addLog(`💨 パーティはうまく逃げ切った！`, "system");
-        this.endBattle("flee");
-        return;
-      } else {
-        UI.addLog(`💦 逃げようとしたが回り込まれてしまった！`, "battle");
-      }
-    }
-
-    UI.updatePartyPanel();
-    this.state.turnIndex++;
-    this.processNextTurn();
-  },
-
-  // 敵の行動処理
-  executeEnemyAction(enemy) {
-    if (!this.state || !this.state.active) return;
-
-    const aliveParty = Game.state.party.filter(p => p.hp > 0);
-    if (aliveParty.length === 0) {
-      this.checkBattleEnd();
-      return;
-    }
-
-    const target = aliveParty[Math.floor(Math.random() * aliveParty.length)];
-    const tStats = Game.getMemberStats(target);
-    const rawDmg = enemy.atk - Math.floor(tStats.def * 0.5);
-    const dmg = Math.max(1, Math.floor(rawDmg * (0.85 + Math.random() * 0.3)));
-
-    target.hp = Math.max(0, target.hp - dmg);
-    UI.addLog(`${enemy.icon} ${enemy.name}の攻撃！ ${target.name}に ${dmg} のダメージ！`, "battle");
-
-    if (target.hp === 0) {
-      UI.addLog(`💀 ${target.name} は力尽きた…`, "battle");
-    }
-
-    UI.updatePartyPanel();
-    this.state.turnIndex++;
-    this.processNextTurn();
-  },
-
-  // 勝敗判定
-  checkBattleEnd() {
-    const aliveEnemies = this.state.enemies.filter(e => e.hp > 0);
-    const aliveParty = Game.state.party.filter(p => p.hp > 0);
-
-    if (aliveEnemies.length === 0) {
-      let totalExp = 0;
-      let totalGold = 0;
-      const dropItems = [];
-
-      this.state.enemies.forEach(e => {
-        totalExp += e.exp;
-        totalGold += e.gold;
-        if (e.drops && e.drops.length > 0 && Math.random() < 0.7) {
-          const dropId = e.drops[Math.floor(Math.random() * e.drops.length)];
-          dropItems.push(dropId);
-        }
-      });
-
-      Game.state.gold += totalGold;
-      UI.addLog(`🎉 戦闘に勝利！ ${totalExp} EXP と ${totalGold} G を獲得！`, "system");
-
-      dropItems.forEach(itemId => {
-        Game.addItem(itemId, 1);
-        UI.addLog(`🎁 戦利品として「${ITEMS[itemId].name}」を手に入れた！`, "gather");
-      });
-
-      Game.gainExp(totalExp);
-
-      const isBossVictory = this.state.tile.type === "boss";
-      this.endBattle(isBossVictory ? "boss_win" : "win");
-      return true;
-    }
-
-    if (aliveParty.length === 0) {
-      UI.addLog(`☠️ パーティは全滅してしまった… アトリエに運び込まれます。`, "battle");
-      this.endBattle("lose");
-      return true;
-    }
-
-    return false;
-  },
-
-  endBattle(result) {
-    const callback = this.state.onBattleEnd;
-    this.state.active = false;
-    this.state = null;
-    if (callback) callback(result);
+  } else {
+    const line = pickRandom(BATTLE_LINES.nibeAtk);
+    addLog('<span class="name-nibe">仁部</span>' + line + ' 至近射撃！（' + dmg + 'ダメージ）', 'nibe');
+    state.enemy.hp = Math.max(0, state.enemy.hp - dmg);
   }
-};
+
+  state.swapCooldown = false;
+  if (state.enemy.hp === 0) { winBattle(); return; }
+  enemyTurn();
+  renderAll();
+}
+
+function battleHeal() {
+  if (state.mode !== 'explore') return;
+  const isFull = (state.hotaru.hp >= state.hotaru.maxHp && state.nibe.hp >= state.nibe.maxHp);
+  if ((state.bag.heal_salve || 0) <= 0 || isFull) return;
+
+  state.bag.heal_salve -= 1;
+  state.hotaru.hp = Math.min(state.hotaru.maxHp, state.hotaru.hp + 14);
+  state.nibe.hp = Math.min(state.nibe.maxHp, state.nibe.hp + 14);
+  state.swapCooldown = false;
+  addLog('✦ 「ヒーリングサルヴ」で二人のHPが14回復した！', 'event');
+  if (state.enemy) enemyTurn();
+  renderAll();
+}
+
+function battleBomb() {
+  if (state.mode !== 'explore' || !state.enemy || (state.bag.bomb_flam || 0) <= 0) return;
+  state.bag.bomb_flam -= 1;
+  state.swapCooldown = false;
+  state.enemy.hp = Math.max(0, state.enemy.hp - 16);
+  addLog('✦ 「フラム」を投擲！敵に16ダメージ！', 'event');
+  if (state.enemy.hp === 0) { winBattle(); return; }
+  enemyTurn();
+  renderAll();
+}
+
+function battleSwap() {
+  if (state.mode !== 'explore' || !state.enemy) return;
+  if (state.swapLeft <= 0 || state.swapCooldown) return;
+
+  state.frontChar = (state.frontChar === 'hotaru') ? 'nibe' : 'hotaru';
+  state.swapLeft -= 1;
+  state.swapCooldown = true;
+
+  const dmg = Math.max(1, Math.floor(getFrontBaseDamage() / 2));
+  const isHotaru = (state.frontChar === 'hotaru');
+  const voice = isHotaru ? pickRandom(BATTLE_LINES.hotaruSwap) : pickRandom(BATTLE_LINES.nibeSwap);
+  const nameHtml = isHotaru
+    ? '<span class="name-hotaru">蛍</span>'
+    : '<span class="name-nibe">仁部</span>';
+
+  state.enemy.hp = Math.max(0, state.enemy.hp - dmg);
+  addLog(nameHtml + voice + ' 割り込み交代！（' + dmg + 'ダメージ・敵が怯んだ！）', 'event');
+
+  if (state.enemy.hp === 0) { winBattle(); return; }
+  renderAll();
+}
+function enemyTurn() {
+  if (!state.enemy) return;
+  const rawDmg = state.enemy.atk;
+
+  if (Math.random() < 0.15) {
+    const backKey = state.frontChar === 'hotaru' ? 'nibe' : 'hotaru';
+    const strayDmg = Math.max(1, Math.floor(rawDmg / 2));
+    state[backKey].hp = Math.max(0, state[backKey].hp - strayDmg);
+    const backName = backKey === 'hotaru' ? '<span class="name-hotaru">蛍</span>' : '<span class="name-nibe">仁部</span>';
+    addLog('✦ 流れ弾が後衛の' + backName + 'に掠めた！（' + strayDmg + 'ダメージ）');
+  } else {
+    state[state.frontChar].hp = Math.max(0, state[state.frontChar].hp - rawDmg);
+    const frontName = state.frontChar === 'hotaru' ? '<span class="name-hotaru">蛍</span>' : '<span class="name-nibe">仁部</span>';
+    addLog('✦ ' + state.enemy.name + 'の攻撃！前衛の' + frontName + 'に' + rawDmg + 'ダメージ。');
+  }
+
+  if (state.hotaru.hp === 0 || state.nibe.hp === 0) {
+    returnToAtelier(true);
+  }
+}
+
+function winBattle() {
+  const dropId = state.enemy.drop;
+  const wasBoss = state.enemy.isBoss;
+  const gainedExp = state.enemy.exp;
+
+  state.bag[dropId] = (state.bag[dropId] || 0) + 1;
+  addLog('✦ 「' + state.enemy.name + '」を撃破！「' + ITEM_DB[dropId].name + '」と経験値' + gainedExp + 'を獲得！', 'event');
+  state.enemy = null;
+
+  state.exp += gainedExp;
+  while (state.exp >= state.nextExp) {
+    state.exp -= state.nextExp;
+    state.level += 1;
+    state.nextExp = Math.floor(state.nextExp * 1.55);
+    state.hotaru.maxHp += 4;
+    state.nibe.maxHp += 3;
+    state.hotaru.hp = Math.min(state.hotaru.maxHp, state.hotaru.hp + 6);
+    state.nibe.hp = Math.min(state.nibe.maxHp, state.nibe.hp + 5);
+    addLog('✦ 【LEVEL UP!】探索Lv.' + state.level + ' に上がった！', 'event');
+  }
+
+  if (wasBoss) {
+    BOSS_CLEAR_ED.forEach(function(l) { addLog(l.text, l.speaker); });
+    save.clearCount = (save.clearCount || 0) + 1;
+    persistSave();
+    renderAll();
+    showResultModal();
+    return;
+  }
+  renderAll();
+}
+
+function showResultModal() {
+  const statsEl = document.getElementById('ui-result-stats');
+  if (statsEl) {
+    statsEl.innerHTML =
+      '<div>✦ 踏破日数：<strong>' + save.day + '日目</strong>（累計踏破 ' + (save.clearCount || 1) + '回）</div>' +
+      '<div>✦ 到達レベル：<strong>探索 Lv.' + state.level + '</strong></div>' +
+      '<div>✦ 宮瀬遭遇回数：<strong>' + save.miyaseMetCount + '回</strong></div>' +
+      '<div>✦ 携行獲得品：星屑 ×' + (state.bag.mat_dust || 0) + ' ／ 薬草 ×' + (state.bag.mat_herb || 0) + '</div>';
+  }
+  const modal = document.getElementById('ui-result-modal');
+  if (modal) modal.style.display = 'flex';
+}
+
+function closeResultAndReturn() {
+  const modal = document.getElementById('ui-result-modal');
+  if (modal) modal.style.display = 'none';
+  returnToAtelier(false);
+}
+
+function resetGameData() {
+  if (!confirm('セーブデータを消去して、1日目（OP）から最初からやり直しますか？')) return;
+  try {
+    localStorage.removeItem('mayoiboshi_ruins_save_v6');
+  } catch (e) {}
+  location.reload();
+}
+
+function switchAtelierTab(tab) {
+  state.atelierTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+  document.getElementById('tab-' + tab).classList.add('active');
+  renderAtelierContent();
+}
+
+function upgradeLantern() {
+  if (state.mode !== 'atelier') return;
+  const next = LANTERN_LEVELS.find(function(c) { return c.lv === save.lanternLv + 1; });
+  if (!next || (save.warehouse.mat_dust || 0) < next.costDust) return;
+  save.warehouse.mat_dust -= next.costDust;
+  save.lanternLv = next.lv;
+  state.kuzuQuote = '✦ くずぼし「綺麗に直せましたよ！」';
+  addLog('✦ 「' + next.name + '」へ強化した！（' + next.visionDesc + '）', 'event');
+
+  if (save.lanternLv >= LANTERN_LEVELS.length && (save.warehouse.mat_dust || 0) > 0) {
+    const extra = save.warehouse.mat_dust;
+    save.warehouse.mat_dust = 0;
+    save.kuzuPoint += extra;
+    addLog('✦ 余った星屑の欠片 ×' + extra + ' を引換券 ' + extra + ' 枚に変換した！', 'event');
+  }
+
+  persistSave();
+  renderAll();
+}
+
+function redeemPointItem(itemId, cost) {
+  if (state.mode !== 'atelier' || save.kuzuPoint < cost) return;
+  save.kuzuPoint -= cost;
+  save.warehouse[itemId] = (save.warehouse[itemId] || 0) + 1;
+  state.kuzuQuote = '✦ くずぼし「いってらっしゃーい！」';
+  addLog('✦ 「' + ITEM_DB[itemId].name + '」と交換した！', 'event');
+  persistSave();
+  renderAll();
+}
