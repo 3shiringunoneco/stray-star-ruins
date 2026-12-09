@@ -5,27 +5,32 @@ let state = {
   atelierTab: 'relics',
   floor: 1,
   maxFloors: 3,
-  hotaru: { name: '蛍', hp: 30, maxHp: 30 },
-  nibe:   { name: '仁部', hp: 24, maxHp: 24 },
+  level: 1,
+  exp: 0,
+  nextExp: 15,
+  hotaru: { name: '蛍', hp: 14, maxHp: 14 },
+  nibe:   { name: '仁部', hp: 11, maxHp: 11 },
   frontChar: 'hotaru',
-  light: 25,
-  maxLight: 25,
+  light: 16,
+  maxLight: 16,
+  darkSteps: 0,
   bag: { heal_herb: 0, bomb_flam: 0, mat_dust: 0, mat_moss: 0, mat_gear: 0 },
   grid: [],
-  pos: { r: 4, c: 0 },
+  pos: { r: 3, c: 0 },
   enemy: null,
   defending: false,
+  swapCooldown: false,
   kuzuQuote: 'くずぼし「暇ですねえ…」',
   logs: [
     { speaker: 'system', text: '✦ レーヴデトワールの辺境、星見のアトリエへようこそ。' },
-    { speaker: 'hotaru', text: '<span class="name-hotaru">蛍</span>「<span class="name-nibe">仁部</span>さん、準備ができたら新しい遺跡の調査へ向かいましょうか。」' },
+    { speaker: 'hotaru', text: '<span class="name-hotaru">蛍</span>「<span class="name-nibe">仁部</span>さん、準備ができたら『まよいぼしの遺跡』の調査へ向かいましょうか。」' },
     { speaker: 'nibe',   text: '<span class="name-nibe">仁部</span>「うん、そうだね。空間収納の整理も終わってるから、いつでも行けるよ。」' }
   ]
 };
 
 function loadSave() {
   try {
-    const raw = localStorage.getItem('reve_detoile_ruins_save_v2');
+    const raw = localStorage.getItem('mayoiboshi_ruins_save_v1');
     if (raw) return Object.assign({}, DEFAULT_SAVE, JSON.parse(raw));
   } catch (e) {}
   return JSON.parse(JSON.stringify(DEFAULT_SAVE));
@@ -33,7 +38,7 @@ function loadSave() {
 
 function persistSave() {
   try {
-    localStorage.setItem('reve_detoile_ruins_save_v2', JSON.stringify(save));
+    localStorage.setItem('mayoiboshi_ruins_save_v1', JSON.stringify(save));
   } catch (e) {}
 }
 
@@ -59,7 +64,7 @@ function discoverItem(itemId) {
 }
 
 function generateFloor(floorNum) {
-  const rows = 9, cols = 17;
+  const rows = 7, cols = 13;
   const grid = [];
   for (let r = 0; r < rows; r++) {
     const row = [];
@@ -76,6 +81,7 @@ function generateFloor(floorNum) {
   grid[startR][startC].revealed = true;
   grid[startR][startC].cleared = true;
 
+  // 入口から階段までの正規ルートを必ず確保
   let curR = startR, curC = startC;
   const pathCells = [{ r: curR, c: curC }];
   while (curC < cols - 1) {
@@ -94,11 +100,18 @@ function generateFloor(floorNum) {
   const goal = pathCells[pathCells.length - 1];
   grid[goal.r][goal.c].type = (floorNum === state.maxFloors) ? 'altar' : 'stairs';
 
-  const pool = ['gather', 'gather', 'enemy', 'enemy', 'event', 'rest', 'treasure'];
+  // 正規ルート以外に「崩れた壁（迂回）」と部屋要素を配置
+  const pool = ['wall', 'wall', 'gather', 'gather', 'enemy', 'enemy', 'event', 'rest', 'treasure'];
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       if (grid[r][c].type !== 'empty') continue;
-      grid[r][c].type = pool[Math.floor(Math.random() * pool.length)];
+      const isOnMainPath = pathCells.some(function(p) { return p.r === r && p.c === c; });
+      if (isOnMainPath) {
+        const pathPool = ['empty', 'gather', 'enemy', 'event', 'rest'];
+        grid[r][c].type = pathPool[Math.floor(Math.random() * pathPool.length)];
+      } else {
+        grid[r][c].type = pool[Math.floor(Math.random() * pool.length)];
+      }
     }
   }
   state.grid = grid;
@@ -107,14 +120,19 @@ function generateFloor(floorNum) {
 function startExpedition() {
   state.mode = 'explore';
   state.floor = 1;
-  state.hotaru.hp = state.hotaru.maxHp;
-  state.nibe.hp = state.nibe.maxHp;
+  state.level = 1;
+  state.exp = 0;
+  state.nextExp = 15;
+  state.hotaru = { name: '蛍', hp: 14, maxHp: 14 };
+  state.nibe = { name: '仁部', hp: 11, maxHp: 11 };
   state.frontChar = 'hotaru';
   state.enemy = null;
   state.defending = false;
+  state.swapCooldown = false;
+  state.darkSteps = 0;
 
   const relic = save.equippedRelic ? RELIC_DB[save.equippedRelic] : null;
-  state.maxLight = 20 + (relic ? relic.bonusLight : 0);
+  state.maxLight = 14 + (relic ? relic.bonusLight : 0);
   state.light = state.maxLight;
 
   state.bag = {
@@ -129,8 +147,8 @@ function startExpedition() {
   save.warehouse.mat_dust = 0;
 
   generateFloor(1);
-  addLog('✦ ' + save.day + '日目：不思議な遺跡（第1階層）へ足を踏み入れた。', 'event');
-  addLog('<span class="name-nibe">仁部</span>「光輝の残量に気をつけながら、点線の霧マスをタップして開拓しようか。」', 'nibe');
+  addLog('✦ ' + save.day + '日目：Lv.1の状態でまよいぼしの遺跡（第1階層）へ踏み入れた！', 'event');
+  addLog('<span class="name-nibe">仁部</span>「まだ体が慣れてないから、無理せずレベルを上げながら進もうか。」', 'nibe');
   persistSave();
   renderAll();
 }
@@ -175,6 +193,7 @@ function recoverLightWithDust() {
   if ((pool.mat_dust || 0) <= 0 || state.light >= state.maxLight) return;
   pool.mat_dust -= 1;
   state.light = Math.min(state.maxLight, state.light + 10);
+  state.darkSteps = 0;
   addLog('✦ 「星屑の欠片」をランタンに灯し、光輝が10回復した！', 'event');
   persistSave();
   renderAll();
@@ -190,6 +209,14 @@ function onTileClick(r, c) {
   if (r === state.pos.r && c === state.pos.c) return;
   if (!tile.revealed && !isAdjacent(r, c)) return;
 
+  if (tile.type === 'wall') {
+    tile.revealed = true;
+    tile.cleared = true;
+    addLog('✦ 崩れた石壁が道を塞いでいる……別のルートへ迂回しよう。');
+    renderAll();
+    return;
+  }
+
   const wasFog = !tile.revealed;
   state.pos = { r: r, c: c };
   tile.revealed = true;
@@ -200,11 +227,27 @@ function onTileClick(r, c) {
   if (Math.random() < 0.35) {
     state.kuzuQuote = KUZU_IDLE_LINES[Math.floor(Math.random() * KUZU_IDLE_LINES.length)];
   }
+
   if (state.light === 0) {
-    state.hotaru.hp = Math.max(1, state.hotaru.hp - 2);
-    state.nibe.hp = Math.max(1, state.nibe.hp - 2);
-    addLog('✦ 光輝が尽き、深い霧の冷気が二人の体力を奪う！（全員HP-2）', 'event');
+    state.darkSteps += 1;
+    state.hotaru.hp = Math.max(0, state.hotaru.hp - 1);
+    state.nibe.hp = Math.max(0, state.nibe.hp - 1);
+    addLog('✦ 光輝が尽き、深い霧の冷気が体力を奪う！（全員HP-1 / 暗闇経過 ' + state.darkSteps + '歩）', 'event');
+
+    if (state.hotaru.hp === 0 || state.nibe.hp === 0) {
+      returnToAtelier(true);
+      return;
+    }
+    if (state.darkSteps >= 3 && Math.random() < 0.55) {
+      addLog('✦ 【警告】暗闇の奥から不気味な鎖の音が響く……『深淵の刈り取り手』が現れた！', 'event');
+      startReaperBattle();
+      renderAll();
+      return;
+    }
+  } else {
+    state.darkSteps = 0;
   }
+
   if (wasFog && !tile.cleared) {
     triggerTileEvent(tile);
   }
@@ -226,10 +269,10 @@ function triggerTileEvent(tile) {
     discoverItem(found);
     addLog('✦ 古びた箱を開け、「' + ITEM_DB[found].name + '」を手に入れた！', 'event');
   } else if (tile.type === 'rest') {
-    state.hotaru.hp = Math.min(state.hotaru.maxHp, state.hotaru.hp + 8);
-    state.nibe.hp = Math.min(state.nibe.maxHp, state.nibe.hp + 8);
+    state.hotaru.hp = Math.min(state.hotaru.maxHp, state.hotaru.hp + 6);
+    state.nibe.hp = Math.min(state.nibe.maxHp, state.nibe.hp + 6);
     state.light = Math.min(state.maxLight, state.light + 5);
-    addLog('✦ 穏やかな星灯りの泉を見つけた。（全員HP+8・光輝+5回復）', 'event');
+    addLog('✦ 穏やかな星灯りの泉を見つけた。（全員HP+6・光輝+5回復）', 'event');
   } else if (tile.type === 'enemy') {
     startBattle(false);
   } else if (tile.type === 'altar') {
@@ -248,31 +291,49 @@ function triggerTileEvent(tile) {
       addLog(ev.line2, 'hotaru');
       persistSave();
     } else {
-      state.light = Math.min(state.maxLight, state.light + 6);
-      addLog('✦ 壁一面に逆さまの星座が浮かび上がり、淡い光がランタンを満たした。（光輝+6）', 'event');
+      state.light = Math.min(state.maxLight, state.light + 5);
+      addLog('✦ 壁一面に逆さまの星座が浮かび上がり、淡い光がランタンを満たした。（光輝+5）', 'event');
     }
   }
 }
 
 function startBattle(isBoss) {
   const base = isBoss ? ENEMIES[3] : ENEMIES[Math.min(state.floor - 1, 2)];
+  const scale = (state.floor - 1);
   state.enemy = {
     name: base.name,
-    hp: base.hp + (state.floor - 1) * 4,
-    maxHp: base.hp + (state.floor - 1) * 4,
-    atk: base.atk + (state.floor - 1),
+    hp: base.hp + scale * 6,
+    maxHp: base.hp + scale * 6,
+    atk: base.atk + scale * 2 + (state.light === 0 ? 2 : 0),
+    exp: base.exp + scale * 6,
     drop: base.drop,
     isBoss: !!base.isBoss
   };
   state.defending = false;
+  state.swapCooldown = false;
   addLog('✦ 「' + state.enemy.name + '」が現れた！', 'event');
+}
+
+function startReaperBattle() {
+  state.enemy = {
+    name: '深淵の刈り取り手（死神）',
+    hp: 99,
+    maxHp: 99,
+    atk: 14,
+    exp: 80,
+    drop: 'mat_gear',
+    isBoss: false
+  };
+  state.defending = false;
+  state.swapCooldown = false;
 }
 
 function battleAttack() {
   if (!state.enemy) return;
   const relic = save.equippedRelic ? RELIC_DB[save.equippedRelic] : null;
-  const bonus = relic ? relic.bonusAtk : 0;
-  let dmg = state.frontChar === 'hotaru' ? 8 + bonus : 7 + bonus;
+  const relicBonus = relic ? relic.bonusAtk : 0;
+  const lvBonus = (state.level - 1) * 2;
+  const dmg = (state.frontChar === 'hotaru' ? 5 : 4) + relicBonus + lvBonus;
 
   if (state.frontChar === 'hotaru') {
     addLog('<span class="name-hotaru">蛍</span>「はあっ──！」二刀の大剣が切り裂き、<span class="name-nibe">仁部</span>が後衛から精密射撃で追撃！（' + dmg + 'ダメージ）', 'hotaru');
@@ -280,6 +341,7 @@ function battleAttack() {
     addLog('<span class="name-nibe">仁部</span>「空間収納、切り替え──」前衛からの至近射撃に<span class="name-hotaru">蛍</span>が刃を合わせる！（' + dmg + 'ダメージ）', 'nibe');
   }
 
+  state.swapCooldown = false;
   state.enemy.hp = Math.max(0, state.enemy.hp - dmg);
   if (state.enemy.hp === 0) { winBattle(); return; }
   enemyTurn();
@@ -288,11 +350,14 @@ function battleAttack() {
 
 function battleHeal() {
   const pool = state.mode === 'explore' ? state.bag : save.warehouse;
-  if ((pool.heal_herb || 0) <= 0) return;
+  const isFull = (state.hotaru.hp >= state.hotaru.maxHp && state.nibe.hp >= state.nibe.maxHp);
+  if ((pool.heal_herb || 0) <= 0 || isFull) return;
+
   pool.heal_herb -= 1;
-  state.hotaru.hp = Math.min(state.hotaru.maxHp, state.hotaru.hp + 10);
-  state.nibe.hp = Math.min(state.nibe.maxHp, state.nibe.hp + 10);
-  addLog('✦ 「星露の薬草」を使用し、二人のHPが10回復した！', 'event');
+  state.hotaru.hp = Math.min(state.hotaru.maxHp, state.hotaru.hp + 12);
+  state.nibe.hp = Math.min(state.nibe.maxHp, state.nibe.hp + 12);
+  state.swapCooldown = false;
+  addLog('✦ 「星露の薬草」を使用し、二人のHPが12回復した！', 'event');
   if (state.enemy) enemyTurn();
   renderAll();
 }
@@ -300,6 +365,7 @@ function battleHeal() {
 function battleBomb() {
   if (!state.enemy || (state.bag.bomb_flam || 0) <= 0) return;
   state.bag.bomb_flam -= 1;
+  state.swapCooldown = false;
   state.enemy.hp = Math.max(0, state.enemy.hp - 16);
   addLog('✦ くずぼし製の「フラム」を投擲！敵に16の固定ダメージ！', 'event');
   if (state.enemy.hp === 0) { winBattle(); return; }
@@ -308,6 +374,7 @@ function battleBomb() {
 }
 
 function battleSwap() {
+  if (state.swapCooldown) return;
   state.frontChar = (state.frontChar === 'hotaru') ? 'nibe' : 'hotaru';
   const nameHtml = state.frontChar === 'hotaru'
     ? '<span class="name-hotaru">蛍</span>'
@@ -315,7 +382,8 @@ function battleSwap() {
 
   if (state.enemy) {
     state.defending = true;
-    addLog('✦ 陣形交代！' + nameHtml + 'が前衛に出て身構えた（このターンの被ダメージ半減）', 'event');
+    state.swapCooldown = true;
+    addLog('✦ 陣形交代！' + nameHtml + 'が前衛に出て身構えた（被ダメージ半減）', 'event');
     enemyTurn();
   } else {
     addLog('✦ 隊列を整え、' + nameHtml + 'が前衛に立った。');
@@ -343,12 +411,27 @@ function enemyTurn() {
 function winBattle() {
   const dropId = state.enemy.drop;
   const wasBoss = state.enemy.isBoss;
+  const gainedExp = state.enemy.exp;
+
   state.bag[dropId] = (state.bag[dropId] || 0) + 1;
   discoverItem(dropId);
-  addLog('✦ 「' + state.enemy.name + '」を撃破！「' + ITEM_DB[dropId].name + '」を獲得した！', 'event');
+  addLog('✦ 「' + state.enemy.name + '」を撃破！「' + ITEM_DB[dropId].name + '」と経験値 ' + gainedExp + ' を獲得！', 'event');
   state.enemy = null;
+
+  state.exp += gainedExp;
+  while (state.exp >= state.nextExp) {
+    state.exp -= state.nextExp;
+    state.level += 1;
+    state.nextExp = Math.floor(state.nextExp * 1.4);
+    state.hotaru.maxHp += 4;
+    state.nibe.maxHp += 3;
+    state.hotaru.hp = Math.min(state.hotaru.maxHp, state.hotaru.hp + 6);
+    state.nibe.hp = Math.min(state.nibe.maxHp, state.nibe.hp + 5);
+    addLog('✦ 【LEVEL UP!】探索レベルが Lv.' + state.level + ' に上がった！（最大HP・攻撃力上昇）', 'event');
+  }
+
   if (wasBoss) {
-    addLog('✦ 最深部の守護者を退け、遺跡の踏破に成功した！', 'event');
+    addLog('✦ 最深部の守護者を退け、『まよいぼしの遺跡』の踏破に成功した！', 'event');
   }
   renderAll();
 }
