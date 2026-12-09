@@ -11,8 +11,11 @@ function renderAll() {
   document.getElementById('ui-light-bar').style.width = ((state.light / state.maxLight) * 100) + '%';
 
   const pool = state.mode === 'explore' ? state.bag : save.warehouse;
-  document.getElementById('btn-recover-light').disabled =
-    (state.mode !== 'explore') || (pool.mat_dust || 0) <= 0 || state.light >= state.maxLight;
+  const topRecoverBtn = document.getElementById('btn-recover-light');
+  if (topRecoverBtn) {
+    topRecoverBtn.disabled =
+      (state.mode !== 'explore') || (pool.mat_dust || 0) <= 0 || state.light >= state.maxLight;
+  }
 
   document.getElementById('ui-bag-label').textContent =
     state.mode === 'explore' ? '✦ 携行バッグ' : '✦ 預かり（くずぼし）';
@@ -63,6 +66,7 @@ function renderAll() {
   document.getElementById('ui-back-bar').style.width = bPct;
   document.getElementById('ui-back-ghost').style.width = bPct;
   document.getElementById('ui-back-bar').className = backKey === 'hotaru' ? 'bar-fill-pink' : 'bar-fill-blue';
+
   const enemyBox = document.getElementById('ui-enemy-box');
   if (state.enemy) {
     const ePct = ((state.enemy.hp / state.enemy.maxHp) * 100) + '%';
@@ -86,16 +90,42 @@ function renderAll() {
   }).join('');
   logBox.scrollTop = logBox.scrollHeight;
 
+  renderCommandArea(pool);
+}
+
+function renderCommandArea(pool) {
+  const cmdContainer = document.querySelector('.action-grid-4');
+  if (!cmdContainer) return;
+
   const inBattle = (state.mode === 'explore' && !!state.enemy);
   const isFullHp = (state.hotaru.hp >= state.hotaru.maxHp && state.nibe.hp >= state.nibe.maxHp);
-  document.getElementById('btn-cmd-atk').disabled = !inBattle;
-  document.getElementById('btn-cmd-heal').disabled = (state.mode !== 'explore') || (pool.heal_salve || 0) <= 0 || isFullHp;
-  document.getElementById('btn-cmd-bomb').disabled = !inBattle || (pool.bomb_flam || 0) <= 0;
+  const salveCount = pool.heal_salve || 0;
+  const canHeal = (state.mode === 'explore') && salveCount > 0 && !isFullHp;
 
-  const stars = '✦'.repeat(state.swapLeft) + '✧'.repeat(3 - state.swapLeft);
-  const swapBtn = document.getElementById('btn-cmd-swap');
-  swapBtn.textContent = '交代 ' + stars;
-  swapBtn.disabled = !inBattle || state.swapLeft <= 0 || state.swapCooldown;
+  if (inBattle) {
+    const flamCount = pool.bomb_flam || 0;
+    const canBomb = flamCount > 0;
+    const stars = '✦'.repeat(state.swapLeft) + '✧'.repeat(3 - state.swapLeft);
+    const canSwap = state.swapLeft > 0 && !state.swapCooldown;
+
+    cmdContainer.classList.remove('mode-explore-cmd');
+    cmdContainer.innerHTML =
+      '<button id="btn-cmd-atk" class="btn btn-primary" onclick="battleAttack()">攻撃</button>' +
+      '<button id="btn-cmd-heal" class="btn btn-soft" onclick="battleHeal()" ' + (!canHeal ? 'disabled' : '') + '>回復' + (salveCount > 0 ? ' ×' + salveCount : '') + '</button>' +
+      '<button id="btn-cmd-bomb" class="btn btn-pink" onclick="battleBomb()" ' + (!canBomb ? 'disabled' : '') + '>フラム' + (flamCount > 0 ? ' ×' + flamCount : '') + '</button>' +
+      '<button id="btn-cmd-swap" class="btn btn-soft" onclick="battleSwap()" ' + (!canSwap ? 'disabled' : '') + '>交代 ' + stars + '</button>';
+  } else {
+    const dustCount = pool.mat_dust || 0;
+    const canStoke = (state.mode === 'explore') && dustCount > 0 && state.light < state.maxLight;
+    const isLowLight = (state.mode === 'explore' && state.light <= 3);
+    const lanternWarnClass = isLowLight ? ' btn-lantern-warn' : ' btn-soft';
+
+    cmdContainer.classList.add('mode-explore-cmd');
+    cmdContainer.innerHTML =
+      '<button id="btn-cmd-heal" class="btn btn-soft" onclick="battleHeal()" ' + (!canHeal ? 'disabled' : '') + '>回復（×' + salveCount + '）</button>' +
+      '<button id="btn-cmd-lantern" class="btn' + lanternWarnClass + '" onclick="checkLanternStatus()">✦ ランタン ' + state.light + '/' + state.maxLight + '</button>' +
+      '<button id="btn-cmd-stoke" class="btn btn-primary cmd-span-2" onclick="recoverLightWithDust()" ' + (!canStoke ? 'disabled' : '') + '>✧ 星屑の欠片をくべる（×' + dustCount + '）</button>';
+  }
 }
 
 function renderMapArea() {
@@ -157,6 +187,7 @@ function renderMapArea() {
   html += '</div>';
   area.innerHTML = html;
 }
+
 function renderAtelierContent() {
   const container = document.getElementById('ui-atelier-content');
   const isAtHome = (state.mode === 'atelier');

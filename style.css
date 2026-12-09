@@ -270,6 +270,7 @@ button:disabled {
   color: var(--text-light);
   border-color: var(--ash-blue-dark);
 }
+
 .scroll-area {
   flex: 1;
   overflow-y: auto;
@@ -641,7 +642,6 @@ button:disabled {
   color: var(--text-sub);
 }
 
-
 /* PWA install control */
 .header-actions {
   display: flex;
@@ -660,4 +660,33 @@ button:disabled {
 @media (max-width: 520px) {
   .header-actions { gap: 3px; }
   .install-app-btn { font-size: 8.5px; padding: 3px 5px; }
+}
+
+/* 非戦闘時のコマンドエリア拡張 */
+.action-grid-4.mode-explore-cmd .cmd-span-2 {
+  grid-column: span 2;
+}
+
+.action-grid-4.mode-explore-cmd button {
+  font-size: 10px;
+  padding: 4px 5px;
+  line-height: 1.25;
+}
+
+@keyframes lanternPulse {
+  0%, 100% {
+    background: rgba(200, 123, 126, 0.22);
+    border-color: var(--danger);
+    color: #9E3E42;
+  }
+  50% {
+    background: var(--danger);
+    border-color: #9E3E42;
+    color: #FFFFFF;
+  }
+}
+
+.btn-lantern-warn {
+  animation: lanternPulse 1.4s infinite ease-in-out;
+  font-weight: bold;
 }
