@@ -3,8 +3,8 @@ function renderAll() {
   document.getElementById('ui-location').textContent =
     state.mode === 'atelier' ? 'アトリエ' : '遺跡 ' + state.floor + 'F';
 
-  const comp = getCompassInfo();
-  document.getElementById('ui-relic-name').textContent = comp.name;
+  const lan = getLanternInfo();
+  document.getElementById('ui-relic-name').textContent = lan.name;
   document.getElementById('ui-kuzu-pt').textContent = save.kuzuPoint + ' 枚';
 
   document.getElementById('ui-light-text').textContent = state.light + ' / ' + state.maxLight;
@@ -14,6 +14,9 @@ function renderAll() {
   document.getElementById('btn-recover-light').disabled =
     (state.mode !== 'explore') || (pool.mat_dust || 0) <= 0 || state.light >= state.maxLight;
 
+  document.getElementById('ui-bag-label').textContent =
+    state.mode === 'explore' ? '✦ 携行バッグ' : '✦ 預かり（くずぼし）';
+
   const bagRow = document.getElementById('ui-mini-bag');
   const keys = Object.keys(ITEM_DB).filter(function(k) { return (pool[k] || 0) > 0; });
   bagRow.innerHTML = keys.length
@@ -22,13 +25,13 @@ function renderAll() {
 
   const topActions = document.getElementById('ui-top-actions');
   if (state.mode === 'atelier') {
-    topActions.innerHTML = '<button class="btn btn-primary" onclick="startExpedition()">✦ 遺跡へ出発</button>';
+    topActions.innerHTML = '';
   } else {
     const curTile = state.grid[state.pos.r][state.pos.c];
     if (curTile.type === 'stairs') {
-      topActions.innerHTML = '<button class="btn btn-primary" onclick="descendFloor()">✦ ' + (state.floor + 1) + 'Fへ</button><button class="btn btn-soft" onclick="returnToAtelier(false)">✦ 帰還</button>';
+      topActions.innerHTML = '<button class="btn btn-primary" onclick="descendFloor()">✦ ' + (state.floor + 1) + 'Fへ ✦</button><button class="btn btn-soft" onclick="returnToAtelier(false)">✦ 帰還 ✦</button>';
     } else {
-      topActions.innerHTML = '<button class="btn btn-soft" onclick="returnToAtelier(false)" ' + (state.enemy ? 'disabled' : '') + '>✦ 帰還</button>';
+      topActions.innerHTML = '<button class="btn btn-soft" onclick="returnToAtelier(false)" ' + (state.enemy ? 'disabled' : '') + '>✦ 帰還 ✦</button>';
     }
   }
 
@@ -36,7 +39,7 @@ function renderAll() {
   renderAtelierContent();
   renderMapArea();
 
-  document.getElementById('ui-party-lv').textContent = state.level;
+  document.getElementById('ui-party-lv').textContent = '探索 Lv.' + state.level;
 
   const frontKey = state.frontChar;
   const backKey = frontKey === 'hotaru' ? 'nibe' : 'hotaru';
@@ -94,7 +97,7 @@ function renderAll() {
 
   const stars = '✦'.repeat(state.swapLeft) + '✧'.repeat(3 - state.swapLeft);
   const swapBtn = document.getElementById('btn-cmd-swap');
-  swapBtn.textContent = '✦ 交代 ' + stars;
+  swapBtn.textContent = '交代 ' + stars;
   swapBtn.disabled = !inBattle || state.swapLeft <= 0 || state.swapCooldown;
 }
 
@@ -110,7 +113,7 @@ function renderMapArea() {
       '<div style="font-size:11px; color:var(--text-sub); line-height:1.6;">' +
       '最深到達：<strong>' + save.bestFloor + 'F</strong> ／ 宮瀬遭遇：<strong>' + save.miyaseMetCount + '回</strong>' +
       '</div>' +
-      '<button class="btn btn-primary" style="flex:none; padding:7px 22px;" onclick="startExpedition()">✦ 遺跡へ出発（' + save.day + '日目）</button>' +
+      '<button class="btn btn-primary" style="flex:none; padding:7px 22px;" onclick="startExpedition()">✦ 遺跡へ出発（' + save.day + '日目） ✦</button>' +
       '</div>';
     return;
   }
@@ -119,7 +122,7 @@ function renderMapArea() {
 
   const icons = {
     start: '⌂', empty: '·', dust: '✧', herb: '✦',
-    rest: '♨', event: '？', enemy: '⚔', stairs: '▼', altar: '✦', wall: ''
+    rest: '❤', event: '？', enemy: '⚔', stairs: '▼', altar: '✦', wall: ''
   };
 
   let html = '<div class="grid-board">';
@@ -131,12 +134,13 @@ function renderMapArea() {
 
       if (isCur) {
         html += '<div class="tile current' + popCls + '">✦</div>';
-      } else if (tile.revealed && tile.type === 'wall') {
+      } else if (tile.sighted && tile.type === 'wall') {
         html += '<div class="tile wall"></div>';
-      } else if (tile.revealed) {
+      } else if (tile.visited) {
         html += '<div class="tile explored' + popCls + '" onclick="onTileClick(' + r + ',' + c + ')">' + icons[tile.type] + '</div>';
-      } else if (isAdjacent(r, c)) {
-        html += '<div class="tile reachable-fog" onclick="onTileClick(' + r + ',' + c + ')">✦</div>';
+      } else if (tile.sighted) {
+        const adjCls = isAdjacent(r, c) ? ' adj' : '';
+        html += '<div class="tile sighted' + adjCls + '" onclick="onTileClick(' + r + ',' + c + ')"></div>';
       } else {
         html += '<div class="tile fog"></div>';
       }
@@ -150,11 +154,11 @@ function renderAtelierContent() {
   const isAtHome = (state.mode === 'atelier');
 
   if (state.atelierTab === 'relics') {
-    const cur = getCompassInfo();
-    const next = COMPASS_LEVELS.find(function(c) { return c.lv === save.compassLv + 1; });
+    const cur = getLanternInfo();
+    const next = LANTERN_LEVELS.find(function(c) { return c.lv === save.lanternLv + 1; });
     let html =
       '<div class="list-item">' +
-      '<div class="list-item-info"><span style="font-weight:bold;">✦ ' + cur.name + ' (Lv.' + cur.lv + ')</span><span class="item-sub">最大光輝 ' + cur.maxLight + '</span></div>' +
+      '<div class="list-item-info"><span style="font-weight:bold;">✦ ' + cur.name + ' (Lv.' + cur.lv + ')</span><span class="item-sub">光輝 ' + cur.maxLight + ' ／ ' + cur.visionDesc + '</span></div>' +
       '<span class="pill" style="background:var(--ash-blue-dark); color:#fff;">装備中</span>' +
       '</div>';
 
@@ -162,31 +166,31 @@ function renderAtelierContent() {
       const ok = isAtHome && (save.warehouse.mat_dust || 0) >= next.costDust;
       html +=
         '<div class="list-item">' +
-        '<div class="list-item-info"><span style="font-weight:bold;">✧ 強化：' + next.name + '</span><span class="item-sub">最大光輝 ' + next.maxLight + '（星屑×' + next.costDust + '）</span></div>' +
-        '<button class="btn btn-primary" style="flex:none; padding:4px 10px;" onclick="upgradeCompass()" ' + (!ok ? 'disabled' : '') + '>強化</button>' +
+        '<div class="list-item-info"><span style="font-weight:bold;">✧ 強化：' + next.name + '</span><span class="item-sub">' + next.visionDesc + '（星屑×' + next.costDust + '）</span></div>' +
+        '<button class="btn btn-primary" style="flex:none; padding:4px 10px;" onclick="upgradeLantern()" ' + (!ok ? 'disabled' : '') + '>✦ 強化 ✦</button>' +
         '</div>';
     } else {
-      html += '<div class="list-item"><span class="item-sub">✦ 羅針盤は最大まで強化されています</span></div>';
+      html += '<div class="list-item"><span class="item-sub">✦ ランタンは最大強化済（星屑は帰還時に引換券へ変換）</span></div>';
     }
     container.innerHTML = html;
   } else if (state.atelierTab === 'exchange') {
     const herbCount = save.warehouse.mat_herb || 0;
     const canSell = isAtHome && herbCount > 0;
-    const canSalve = isAtHome && save.kuzuPoint >= 15;
-    const canFlam = isAtHome && save.kuzuPoint >= 20;
+    const canSalve = isAtHome && save.kuzuPoint >= 2;
+    const canFlam = isAtHome && save.kuzuPoint >= 3;
 
     container.innerHTML =
       '<div class="list-item">' +
-      '<div class="list-item-info"><span style="font-weight:bold;">✧ 薬草を納品（所持 ×' + herbCount + '）</span><span class="item-sub">1個につき 10 枚と交換</span></div>' +
-      '<button class="btn btn-soft" style="flex:none; padding:4px 10px;" onclick="exchangeHerbToPoint()" ' + (!canSell ? 'disabled' : '') + '>納品</button>' +
+      '<div class="list-item-info"><span style="font-weight:bold;">✧ 薬草を納品（所持 ×' + herbCount + '）</span><span class="item-sub">薬草を引換券と交換する（1個＝1枚）</span></div>' +
+      '<button class="btn btn-soft" style="flex:none; padding:4px 10px;" onclick="exchangeHerbToPoint()" ' + (!canSell ? 'disabled' : '') + '>✦ 納品 ✦</button>' +
       '</div>' +
       '<div class="list-item">' +
-      '<div class="list-item-info"><span style="font-weight:bold;">✦ ヒーリングサルヴ</span><span class="item-sub">全体HP+14（必要 15 枚）</span></div>' +
-      '<button class="btn btn-primary" style="flex:none; padding:4px 10px;" onclick="redeemPointItem(\'heal_salve\', 15)" ' + (!canSalve ? 'disabled' : '') + '>交換</button>' +
+      '<div class="list-item-info"><span style="font-weight:bold;">✦ ヒーリングサルヴ</span><span class="item-sub">全体HP+14（必要 2 枚）</span></div>' +
+      '<button class="btn btn-primary" style="flex:none; padding:4px 10px;" onclick="redeemPointItem(\'heal_salve\', 2)" ' + (!canSalve ? 'disabled' : '') + '>✦ 交換 ✦</button>' +
       '</div>' +
       '<div class="list-item">' +
-      '<div class="list-item-info"><span style="font-weight:bold;">✦ フラム</span><span class="item-sub">敵に16ダメージ（必要 20 枚）</span></div>' +
-      '<button class="btn btn-primary" style="flex:none; padding:4px 10px;" onclick="redeemPointItem(\'bomb_flam\', 20)" ' + (!canFlam ? 'disabled' : '') + '>交換</button>' +
+      '<div class="list-item-info"><span style="font-weight:bold;">✦ フラム</span><span class="item-sub">敵に16ダメージ（必要 3 枚）</span></div>' +
+      '<button class="btn btn-primary" style="flex:none; padding:4px 10px;" onclick="redeemPointItem(\'bomb_flam\', 3)" ' + (!canFlam ? 'disabled' : '') + '>✦ 交換 ✦</button>' +
       '</div>';
   }
 }
