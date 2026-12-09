@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>✦ 蛍と仁部の辺境探索記 ✦</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app-grid">
+  <!-- 左カラム：上段（探索記録・光輝・携行状況）／下段（濃いベージュのアトリエ） -->
+  <div class="col-left">
+    <section class="glass-panel">
+      <div class="panel-title">
+        <span><span class="star">✦</span>探索記録・携行状況</span>
+        <button class="btn btn-mini" id="btn-save" onclick="manualSave()">✦ セーブ</button>
+      </div>
+      <div class="status-pills">
+        <span class="pill"><span class="star">✦</span><span id="ui-day">1日目</span></span>
+        <span class="pill"><span class="star">✦</span><span id="ui-location">星見のアトリエ</span></span>
+        <span class="pill"><span class="star">✦</span>遺物：<span id="ui-relic-name">欠けた羅針盤</span></span>
+      </div>
+
+      <!-- 光輝ゲージ ＋ 星屑の欠片で回復 -->
+      <div class="light-gauge-box">
+        <div class="light-header">
+          <span><span class="star">✦</span>光輝（視界） <span id="ui-light-text">25 / 25</span></span>
+          <button class="btn btn-mini" id="btn-recover-light" onclick="recoverLightWithDust()">✦ 星屑で回復 (+10)</button>
+        </div>
+        <div class="bar-track"><div class="bar-fill-blue" id="ui-light-bar" style="width:100%;"></div></div>
+      </div>
+
+      <!-- 携行アイテム（残数表示） -->
+      <div class="mini-bag-row" id="ui-mini-bag"></div>
+
+      <div class="top-actions" id="ui-top-actions"></div>
+    </section>
+
+    <!-- 左下：濃いベージュのアトリエ専用カード -->
+    <section class="glass-panel atelier-card">
+      <div class="panel-title">
+        <span><span class="star">✦</span>アトリエ（調合・図鑑）</span>
+      </div>
+
+      <div class="kuzuboshi-line" id="ui-kuzuboshi">
+        くずぼし「暇ですねえ…」
+      </div>
+
+      <div class="atelier-tabs">
+        <div class="tab-btn active" id="tab-relics" onclick="switchAtelierTab('relics')">✦ 遺物調合・装備</div>
+        <div class="tab-btn" id="tab-craft" onclick="switchAtelierTab('craft')">✦ 道具作成</div>
+        <div class="tab-btn" id="tab-zukan" onclick="switchAtelierTab('zukan')">✦ 発見図鑑</div>
+      </div>
+
+      <div class="scroll-area" id="ui-atelier-content"></div>
+    </section>
+  </div>
+
+  <!-- 右カラム：上段（17×9正方形マップ ＋ 自陣＆敵HPバー）／下段（広々ログ ＋ 4コマンド） -->
+  <div class="col-right">
+    <section class="glass-panel">
+      <div class="panel-title">
+        <span id="ui-map-header"><span class="star">✦</span>星見のアトリエ</span>
+        <span id="ui-map-hint" style="font-size:10px; font-weight:normal; color:var(--text-sub);">準備ができたら遺跡へ出発</span>
+      </div>
+
+      <div class="map-wrapper" id="ui-map-area"></div>
+
+      <!-- マップ直下：自陣HPバー & 敵HPバー 横並び -->
+      <div class="hp-battle-strip">
+        <div class="hp-box">
+          <div class="hp-row">
+            <span class="badge-pos pos-front">前衛</span>
+            <span class="char-label" id="ui-front-name">✦ 蛍</span>
+            <div class="bar-track"><div class="bar-fill-pink" id="ui-front-bar" style="width:100%;"></div></div>
+            <span class="hp-num" id="ui-front-hp">30/30</span>
+          </div>
+          <div class="hp-row">
+            <span class="badge-pos pos-back">後衛</span>
+            <span class="char-label" id="ui-back-name">✦ 仁部</span>
+            <div class="bar-track"><div class="bar-fill-blue" id="ui-back-bar" style="width:100%;"></div></div>
+            <span class="hp-num" id="ui-back-hp">24/24</span>
+          </div>
+        </div>
+
+        <div class="hp-box" id="ui-enemy-box">
+          <div class="hp-row">
+            <span style="font-weight:bold; color:var(--pink-beige-dark);" id="ui-enemy-name">✦ 周囲の気配：静寂</span>
+            <span class="hp-num" style="color:var(--pink-beige-dark);" id="ui-enemy-hp">-- / --</span>
+          </div>
+          <div class="hp-row">
+            <div class="bar-track"><div class="bar-fill-danger" id="ui-enemy-bar" style="width:0%;"></div></div>
+          </div>
+          <div style="font-size:10px; color:var(--text-sub);" id="ui-enemy-sub">アトリエで次の探索に備えよう</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右下：広々ログ ＋ 4つの戦闘コマンド -->
+    <section class="glass-panel">
+      <div class="log-and-actions">
+        <div class="log-box" id="ui-log-box"></div>
+
+        <div class="action-grid-4" id="ui-action-grid">
+          <button class="btn btn-primary" id="btn-cmd-atk" onclick="battleAttack()">✦ 攻撃</button>
+          <button class="btn btn-soft" id="btn-cmd-heal" onclick="battleHeal()">✦ 回復</button>
+          <button class="btn btn-pink" id="btn-cmd-bomb" onclick="battleBomb()">✦ アイテム攻撃</button>
+          <button class="btn btn-soft" id="btn-cmd-swap" onclick="battleSwap()">✦ 陣形交代</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="game.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
+
