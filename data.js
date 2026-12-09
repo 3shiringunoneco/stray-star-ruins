@@ -7,26 +7,25 @@ const ITEM_DB = {
 
 const LANTERN_LEVELS = [
   { lv: 1, name: '古びたランタン', maxLight: 14, ortho: 1, diag: 0, visionDesc: '上下左右1マス', costDust: 0 },
-  { lv: 2, name: '星詠のランタン', maxLight: 18, ortho: 2, diag: 1, visionDesc: '上下左右2マス・斜め1マス', costDust: 4 },
-  { lv: 3, name: '特製ランタン',   maxLight: 22, ortho: 3, diag: 2, visionDesc: '上下左右3マス・斜め2マス', costDust: 8 }
+  { lv: 2, name: '星詠のランタン', maxLight: 14, ortho: 2, diag: 1, visionDesc: '上下左右2マス・斜め1マス', costDust: 15 },
+  { lv: 3, name: '特製ランタン',   maxLight: 14, ortho: 3, diag: 2, visionDesc: '上下左右3マス・斜め2マス', costDust: 25 }
 ];
 
 const ENEMIES = [
-  { name: '霧の徘徊者', hp: 13, atk: 4, exp: 10, drop: 'mat_dust' },
-  { name: '硝子殻の甲虫', hp: 19, atk: 6, exp: 16, drop: 'mat_herb' },
-  { name: '迷い時計の影', hp: 26, atk: 8, exp: 24, drop: 'mat_dust' },
-  { name: '深淵の星守（階層主）', hp: 44, atk: 10, exp: 50, drop: 'mat_dust', isBoss: true }
+  { name: '霧の徘徊者', hp: 16, atk: 5, exp: 10, drop: 'mat_dust' },
+  { name: '硝子殻の甲虫', hp: 24, atk: 7, exp: 15, drop: 'mat_herb' },
+  { name: '迷い時計の影', hp: 32, atk: 9, exp: 22, drop: 'mat_dust' },
+  { name: '深淵の星守（階層主）', hp: 52, atk: 12, exp: 50, drop: 'mat_dust', isBoss: true }
 ];
 
-const OP_LOGS = [
-  { speaker: 'event', text: '✦ 【OP：遺跡探索の依頼】' },
-  { speaker: 'hotaru', text: '<span class="name-hotaru">蛍</span>「入るたびに構造が変わる遺跡、ということですか？」' },
-  { speaker: 'system', text: 'くずぼし「そうなんです！ 貴重な薬草や星屑の欠片がたくさん見つかるんですよ」' },
-  { speaker: 'system', text: 'くずのは「自分たちより、二人に頼んだほうが確実」' },
-  { speaker: 'system', text: 'くずぼし「<span class="name-hotaru">蛍</span>さん、<span class="name-nibe">仁部</span>さん。探索をお願いしてもいいですか？」' },
-  { speaker: 'system', text: 'くずのは「フラムと回復薬はこっちで用意する」' },
-  { speaker: 'hotaru', text: '<span class="name-hotaru">蛍</span>「分かりました。お引き受けします」' },
-  { speaker: 'nibe',   text: '<span class="name-nibe">仁部</span>「うん。どんな場所なのか、ちょっと楽しみだね」' }
+const OP_STEPS = [
+  { speaker: '蛍', cls: 'name-hotaru', text: '「入るたびに構造が変わる遺跡、ということですか？」' },
+  { speaker: 'くずぼし', cls: '', text: '「そうなんです！ 貴重な薬草や星屑の欠片がたくさん見つかるんですよ」' },
+  { speaker: 'くずのは', cls: '', text: '「自分たちより、二人に頼んだほうが確実」' },
+  { speaker: 'くずぼし', cls: '', text: '「蛍さん、仁部さん。探索をお願いしてもいいですか？」' },
+  { speaker: 'くずのは', cls: '', text: '「フラムと回復薬はこっちで用意する」' },
+  { speaker: '蛍', cls: 'name-hotaru', text: '「分かりました。お引き受けします」' },
+  { speaker: '仁部', cls: 'name-nibe', text: '「うん。どんな場所なのか、ちょっと楽しみだね」' }
 ];
 
 const DEPART_LINES = [
@@ -173,11 +172,11 @@ const MIYASE_EVENTS = [
 ];
 
 const KUZU_IDLE_LINES = [
-  'くずぼし「暇ですねえ……」',
-  'くずぼし「ひとりお茶会しましょうか」',
-  'くずぼし「くずのはちゃんとお茶会しますか」',
-  'くずぼし「ふあぁ、眠いなあ」',
-  'くずぼし「調合でもしてますか」'
+  '✦ くずぼし「暇ですねえ……」',
+  '✦ くずぼし「ひとりお茶会しましょうか」',
+  '✦ くずぼし「くずのはちゃんとお茶会しますか」',
+  '✦ くずぼし「ふあぁ、眠いなあ」',
+  '✦ くずぼし「調合でもしてますか」'
 ];
 
 const DEFAULT_SAVE = {
@@ -185,6 +184,7 @@ const DEFAULT_SAVE = {
   bestFloor: 1,
   lanternLv: 1,
   kuzuPoint: 0,
+  clearCount: 0,
   warehouse: { mat_dust: 2, mat_herb: 1, heal_salve: 1, bomb_flam: 1 },
   miyaseMetCount: 0
 };
