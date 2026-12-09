@@ -1,212 +1,154 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>まよいぼしの遺跡探索</title>
-  <link rel="stylesheet" href="style.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>✦ まよいぼしの遺跡 ✦</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#2B4C7E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="まよいぼし">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- OP会話オーバーレイ -->
-  <div id="ui-op-screen" class="op-overlay" style="display:none;" onclick="nextOpStep()">
-    <div class="op-box">
-      <div class="op-title">✦ まよいぼしの遺跡 ✦</div>
-      <div id="ui-op-speaker" class="op-speaker"></div>
-      <div id="ui-op-text" class="op-text"></div>
-      <div class="op-footer">
-        <span id="ui-op-progress" class="op-progress">タップして次へ</span>
-        <button class="btn-op-skip" onclick="event.stopPropagation(); skipOp();">スキップ ▶</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ボス踏破リザルトモーダル -->
-  <div id="ui-result-modal" class="op-overlay" style="display:none;">
-    <div class="op-box result-box">
-      <div class="op-title">✦ 遺跡 3F 踏破達成！ ✦</div>
-      <div class="result-subtitle">深淵の星守を打ち倒し、最深部の星核を鎮めた！</div>
-      <div id="ui-result-stats" class="result-stats"></div>
-      <button class="btn-primary result-btn" onclick="closeResultAndReturn()">アトリエへ凱旋する</button>
-    </div>
-  </div>
-
-  <div class="app-shell">
-    <!-- トップバー -->
-    <header class="topbar">
-      <div class="brand-wrap">
-        <span class="star-icon">✦</span>
-        <div>
-          <h1 class="game-title">まよいぼしの遺跡探索</h1>
-          <div class="game-subtitle">星屑のランタンを灯し、変化する遺跡の深層へ</div>
+<div class="app-grid">
+  <div class="col-left">
+    <section class="glass-panel">
+      <div class="panel-title">
+        <span><span class="star">✦</span>探索状況</span>
+        <div class="header-actions">
+          <button class="btn btn-mini install-app-btn" id="install-app-btn" type="button">✦ WEBアプリをインストール</button>
+          <button class="btn btn-mini" style="color:var(--text-sub);" onclick="resetGameData()">✧ はじめから ✧</button>
         </div>
       </div>
-
       <div class="status-pills">
-        <div class="pill">
-          <span class="pill-label">経過日数</span>
-          <span class="pill-val" id="ui-day">1日目</span>
-        </div>
-        <div class="pill">
-          <span class="pill-label">到達階層</span>
-          <span class="pill-val" id="ui-floor">アトリエ</span>
-        </div>
-        <div class="pill">
-          <span class="pill-label">探索Lv</span>
-          <span class="pill-val" id="ui-lv">Lv.1</span>
-        </div>
-        <div class="pill">
-          <span class="pill-label">引換券</span>
-          <span class="pill-val" id="ui-pt">0枚</span>
-        </div>
+        <span class="pill"><span class="star">✦</span><span id="ui-day">1日目</span></span>
+        <span class="pill"><span class="star">✦</span><span id="ui-location">アトリエ</span></span>
+        <span class="pill"><span class="star">✦</span><span id="ui-relic-name">古びたランタン</span></span>
       </div>
 
-      <div class="topbar-actions">
-        <button class="btn-sub btn-mini" onclick="startOpScreen()">OP再生</button>
-        <button class="btn-danger-mini" onclick="resetGameData()">データ初期化</button>
+      <div class="light-gauge-box">
+        <div class="light-header">
+          <span><span class="star">✦</span>ランタンの光輝 <span id="ui-light-text">15 / 15</span></span>
+          <button class="btn btn-mini" id="btn-recover-light" onclick="recoverLightWithDust()">✦ 補給 (+5) ✦</button>
+        </div>
+        <div class="bar-track"><div class="bar-fill-blue" id="ui-light-bar" style="width:100%;"></div></div>
       </div>
-    </header>
 
-    <!-- メイン3カラム -->
-    <main class="main-3col">
-      <!-- 左カラム：編成・アイテム -->
-      <aside class="col-left">
-        <section class="card party-card">
-          <div class="card-header">
-            <span class="card-title">✦ 探索メンバー</span>
-            <span class="card-badge" id="ui-front-badge">前衛：蛍</span>
-          </div>
+      <div class="bag-label" id="ui-bag-label">✦ 預かり（くずぼし）</div>
+      <div class="mini-bag-row" id="ui-mini-bag"></div>
+      <div class="top-actions" id="ui-top-actions"></div>
+    </section>
 
-          <div class="member-row" id="ui-row-hotaru">
-            <img src="icons/hotaru.png" alt="" class="char-icon" onerror="this.style.display='none'" />
-            <div class="member-info">
-              <div class="member-top">
-                <span class="member-name name-hotaru">蛍</span>
-                <span class="member-role" id="ui-role-hotaru">前衛・大剣</span>
-                <span class="member-hp" id="ui-hp-hotaru">14 / 14</span>
-              </div>
-              <div class="hp-bar-bg">
-                <div class="hp-bar-fill hotaru-fill" id="ui-bar-hotaru" style="width:100%"></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="member-row" id="ui-row-nibe">
-            <img src="icons/nibe.png" alt="" class="char-icon" onerror="this.style.display='none'" />
-            <div class="member-info">
-              <div class="member-top">
-                <span class="member-name name-nibe">仁部</span>
-                <span class="member-role" id="ui-role-nibe">後衛・魔導銃</span>
-                <span class="member-hp" id="ui-hp-nibe">11 / 11</span>
-              </div>
-              <div class="hp-bar-bg">
-                <div class="hp-bar-fill nibe-fill" id="ui-bar-nibe" style="width:100%"></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="lantern-box">
-            <div class="lantern-top">
-              <span class="lantern-name" id="ui-lantern-name">✧ 古びたランタン</span>
-              <span class="lantern-val" id="ui-light-val">15 / 15</span>
-            </div>
-            <div class="hp-bar-bg">
-              <div class="hp-bar-fill light-fill" id="ui-bar-light" style="width:100%"></div>
-            </div>
-            <div class="lantern-actions">
-              <button class="btn-sub btn-xs" onclick="checkLanternStatus()">状態確認</button>
-              <button class="btn-sub btn-xs" id="btn-refuel" onclick="recoverLightWithDust()">星屑で補給 (+5)</button>
-            </div>
-          </div>
-        </section>
-
-        <section class="card bag-card">
-          <div class="card-header">
-            <span class="card-title" id="ui-bag-title">✦ 倉庫のアイテム</span>
-          </div>
-          <div id="ui-bag-list" class="bag-list"></div>
-        </section>
-      </aside>
-
-      <!-- 中央カラム：アトリエ / 9×7遺跡マップ -->
-      <section class="col-center">
-        <!-- アトリエ画面 -->
-        <div id="view-atelier" class="card center-card">
-          <div class="card-header">
-            <span class="card-title">✦ くずぼしのアトリエ</span>
-            <span class="card-badge">拠点準備</span>
-          </div>
-
-          <div class="kuzu-banner">
-            <div id="ui-kuzu-quote" class="kuzu-quote">✦ くずぼし「暇ですねえ……」</div>
-            <button class="btn-primary" onclick="startExpedition()">遺跡へ出発する ▶</button>
-          </div>
-
-          <div class="atelier-tabs">
-            <button class="tab-btn active" id="tab-relics" onclick="switchAtelierTab('relics')">ランタン強化</button>
-            <button class="tab-btn" id="tab-exchange" onclick="switchAtelierTab('exchange')">引換券交換</button>
-            <button class="tab-btn" id="tab-records" onclick="switchAtelierTab('records')">探索の記録</button>
-          </div>
-
-          <div id="ui-atelier-body" class="atelier-body"></div>
-        </div>
-
-        <!-- 探索画面（9列×7行） -->
-        <div id="view-explore" class="card center-card" style="display:none;">
-          <div class="card-header">
-            <span class="card-title" id="ui-explore-title">✦ まよいぼしの遺跡 1F</span>
-            <div class="explore-header-btns">
-              <button class="btn-primary btn-xs" id="btn-descend" style="display:none;" onclick="descendFloor()">下の階へ降りる ▼</button>
-              <button class="btn-sub btn-xs" onclick="returnToAtelier(false)">帰還する</button>
-            </div>
-          </div>
-
-          <div class="map-wrap">
-            <div id="ui-grid" class="ruins-grid"></div>
-          </div>
-
-          <div class="map-legend">
-            <span><i class="dot dot-move"></i>移動可能（青枠）</span>
-            <span><i class="dot dot-you"></i>現在地</span>
-            <span><i class="dot dot-stairs"></i>階段・祭壇</span>
-            <span><i class="dot dot-item"></i>採取・泉</span>
-            <span><i class="dot dot-enemy"></i>魔物</span>
-          </div>
-
-          <!-- 戦闘パネル -->
-          <div id="ui-battle-panel" class="battle-panel" style="display:none;">
-            <div class="enemy-header">
-              <span class="enemy-name" id="ui-enemy-name">霧の徘徊者</span>
-              <span class="enemy-hp" id="ui-enemy-hp">HP 16 / 16</span>
-            </div>
-            <div class="hp-bar-bg">
-              <div class="hp-bar-fill enemy-fill" id="ui-bar-enemy" style="width:100%"></div>
-            </div>
-            <div class="battle-cmds">
-              <button class="btn-atk" onclick="battleAttack()">攻撃する</button>
-              <button class="btn-sub" id="btn-swap" onclick="battleSwap()">交代 (残3)</button>
-              <button class="btn-sub" id="btn-heal" onclick="battleHeal()">回復薬</button>
-              <button class="btn-sub" id="btn-bomb" onclick="battleBomb()">フラム</button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 右カラム：探索ログ -->
-      <aside class="col-right">
-        <section class="card log-card">
-          <div class="card-header">
-            <span class="card-title">✦ 探索ログ・会話</span>
-          </div>
-          <div id="ui-log-list" class="log-list"></div>
-        </section>
-      </aside>
-    </main>
+    <section class="glass-panel atelier-card">
+      <div class="panel-title" style="justify-content:flex-start; gap:6px; overflow:hidden;">
+        <span style="flex-shrink:0;"><span class="star">✦</span>アトリエ</span>
+        <span id="ui-kuzuboshi" style="font-size:10px; font-weight:normal; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">✦ くずぼし「暇ですねえ……」</span>
+      </div>
+      <div class="atelier-tabs">
+        <div class="tab-btn active" id="tab-relics" onclick="switchAtelierTab('relics')">✦ ランタン強化</div>
+        <div class="tab-btn" id="tab-exchange" onclick="switchAtelierTab('exchange')">✦ 交換所（0枚）</div>
+      </div>
+      <div class="scroll-area" id="ui-atelier-content"></div>
+    </section>
   </div>
 
-  <script src="data.js"></script>
-  <script src="battle.js"></script>
-  <script src="game.js"></script>
-  <script src="ui.js"></script>
+  <div class="col-right">
+    <section class="glass-panel">
+      <div class="panel-title">
+        <span id="ui-map-header"><span class="star">✦</span>まよいぼしの遺跡</span>
+        <span style="font-size:10.5px; font-weight:bold; color:var(--ash-blue-dark);" id="ui-party-lv">探索 Lv.1</span>
+      </div>
+      <div class="map-wrapper" id="ui-map-area"></div>
+
+      <div class="hp-battle-strip">
+        <div class="hp-box">
+          <div class="hp-row">
+            <span class="badge-pos pos-front">前衛</span>
+            <span class="char-label" id="ui-front-name">✦ 蛍</span>
+            <div class="bar-track">
+              <div class="bar-ghost" id="ui-front-ghost" style="width:100%;"></div>
+              <div class="bar-fill-pink" id="ui-front-bar" style="width:100%;"></div>
+            </div>
+            <span class="hp-num" id="ui-front-hp">14/14</span>
+          </div>
+          <div class="hp-row">
+            <span class="badge-pos pos-back">後衛</span>
+            <span class="char-label" id="ui-back-name">✦ 仁部</span>
+            <div class="bar-track">
+              <div class="bar-ghost" id="ui-back-ghost" style="width:100%;"></div>
+              <div class="bar-fill-blue" id="ui-back-bar" style="width:100%;"></div>
+            </div>
+            <span class="hp-num" id="ui-back-hp">11/11</span>
+          </div>
+        </div>
+
+        <div class="hp-box" id="ui-enemy-box">
+          <div class="hp-row">
+            <span style="font-weight:bold; color:var(--pink-beige-dark); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="ui-enemy-name">✦ 静寂</span>
+            <span class="hp-num" style="color:var(--pink-beige-dark);" id="ui-enemy-hp">-- / --</span>
+          </div>
+          <div class="hp-row">
+            <div class="bar-track">
+              <div class="bar-ghost" id="ui-enemy-ghost" style="width:0%;"></div>
+              <div class="bar-fill-danger" id="ui-enemy-bar" style="width:0%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="glass-panel">
+      <div class="log-and-actions">
+        <div class="log-box" id="ui-log-box"></div>
+        <div class="action-grid-4" id="ui-action-grid">
+          <button class="btn btn-primary" id="btn-cmd-atk" onclick="battleAttack()">攻撃</button>
+          <button class="btn btn-soft" id="btn-cmd-heal" onclick="battleHeal()">回復</button>
+          <button class="btn btn-pink" id="btn-cmd-bomb" onclick="battleBomb()">フラム</button>
+          <button class="btn btn-soft" id="btn-cmd-swap" onclick="battleSwap()">交代 ✦✦✦</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- OP（ノベル風・前作オマージュ） -->
+<div class="op-screen" id="ui-op-screen" style="display:none;" onclick="nextOpStep()">
+  <div class="op-title-pill">✦ まよいぼしの遺跡 ✦</div>
+  <div class="op-dialog-box">
+    <div class="op-speaker" id="ui-op-speaker">✦ 蛍</div>
+    <div class="op-text" id="ui-op-text"></div>
+    <div class="op-footer">
+      <span id="ui-op-progress">タップして次へ ・ (1/7)</span>
+      <button class="btn btn-mini" onclick="event.stopPropagation(); skipOp();">スキップ ▸▸</button>
+    </div>
+  </div>
+</div>
+
+<!-- ED後リザルトモーダル -->
+<div class="modal-overlay" id="ui-result-modal" style="display:none;">
+  <div class="modal-card">
+    <div style="font-weight:bold; font-size:14px; color:var(--ash-blue-dark); margin-bottom:6px;">
+      ✦ まよいぼしの遺跡 踏破達成 ✦
+    </div>
+    <div style="font-size:11px; color:var(--text-sub); margin-bottom:10px;">
+      最深部の守護者を退け、遺跡の踏破に成功しました！
+    </div>
+    <div class="result-stats" id="ui-result-stats"></div>
+    <div style="display:flex; flex-direction:column; gap:6px; margin-top:12px;">
+      <button class="btn btn-primary" onclick="closeResultAndReturn()">✦ アトリエへ帰還して続ける ✦</button>
+      <button class="btn btn-soft" onclick="resetGameData()">✧ はじめから ✧</button>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="game.js"></script>
+<script src="battle.js"></script>
+<script src="ui.js"></script>
+<script src="pwa.js"></script>
 </body>
 </html>
