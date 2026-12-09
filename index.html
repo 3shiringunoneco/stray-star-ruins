@@ -16,20 +16,18 @@
   <div class="col-left">
     <section class="glass-panel">
       <div class="panel-title">
-        <span><span class="star">✦</span>探索記録・携行状況</span>
-        <button class="btn btn-mini" id="btn-save" onclick="manualSave()">✦ セーブ</button>
+        <span><span class="star">✦</span>探索状況</span>
       </div>
       <div class="status-pills">
         <span class="pill"><span class="star">✦</span><span id="ui-day">1日目</span></span>
-        <span class="pill"><span class="star">✦</span><span id="ui-location">星見のアトリエ</span></span>
-        <span class="pill"><span class="star">✦</span><span id="ui-level">Lv.1</span></span>
-        <span class="pill"><span class="star">✦</span>遺物：<span id="ui-relic-name">欠けた羅針盤</span></span>
+        <span class="pill"><span class="star">✦</span><span id="ui-location">アトリエ</span></span>
+        <span class="pill"><span class="star">✦</span><span id="ui-relic-name">欠けた羅針盤</span></span>
       </div>
 
       <div class="light-gauge-box">
         <div class="light-header">
-          <span><span class="star">✦</span>光輝（視界） <span id="ui-light-text">20 / 20</span></span>
-          <button class="btn btn-mini" id="btn-recover-light" onclick="recoverLightWithDust()">✦ 星屑で回復 (+10)</button>
+          <span><span class="star">✦</span>光輝 <span id="ui-light-text">14 / 14</span></span>
+          <button class="btn btn-mini" id="btn-recover-light" onclick="recoverLightWithDust()">✦ 補給 (+5)</button>
         </div>
         <div class="bar-track"><div class="bar-fill-blue" id="ui-light-bar" style="width:100%;"></div></div>
       </div>
@@ -40,13 +38,13 @@
 
     <section class="glass-panel atelier-card">
       <div class="panel-title">
-        <span><span class="star">✦</span>アトリエ（調合・図鑑）</span>
+        <span><span class="star">✦</span>アトリエ</span>
+        <span style="font-size:10.5px; font-weight:bold; color:var(--ash-blue-dark);" id="ui-kuzu-pt">0 枚</span>
       </div>
       <div class="kuzuboshi-line" id="ui-kuzuboshi">くずぼし「暇ですねえ…」</div>
       <div class="atelier-tabs">
-        <div class="tab-btn active" id="tab-relics" onclick="switchAtelierTab('relics')">✦ 遺物調合・装備</div>
-        <div class="tab-btn" id="tab-craft" onclick="switchAtelierTab('craft')">✦ 道具作成</div>
-        <div class="tab-btn" id="tab-zukan" onclick="switchAtelierTab('zukan')">✦ 発見図鑑</div>
+        <div class="tab-btn active" id="tab-relics" onclick="switchAtelierTab('relics')">✦ 羅針盤強化</div>
+        <div class="tab-btn" id="tab-exchange" onclick="switchAtelierTab('exchange')">✦ ポイント交換</div>
       </div>
       <div class="scroll-area" id="ui-atelier-content"></div>
     </section>
@@ -56,7 +54,6 @@
     <section class="glass-panel">
       <div class="panel-title">
         <span id="ui-map-header"><span class="star">✦</span>まよいぼしの遺跡</span>
-        <span id="ui-map-hint" style="font-size:10px; font-weight:normal; color:var(--text-sub);">準備ができたら遺跡へ出発</span>
       </div>
       <div class="map-wrapper" id="ui-map-area"></div>
 
@@ -64,27 +61,38 @@
         <div class="hp-box">
           <div class="hp-row">
             <span class="badge-pos pos-front">前衛</span>
+            <span class="lv-circle" id="ui-party-lv">1</span>
             <span class="char-label" id="ui-front-name">✦ 蛍</span>
-            <div class="bar-track"><div class="bar-fill-pink" id="ui-front-bar" style="width:100%;"></div></div>
+            <div class="bar-track">
+              <div class="bar-ghost" id="ui-front-ghost" style="width:100%;"></div>
+              <div class="bar-fill-pink" id="ui-front-bar" style="width:100%;"></div>
+            </div>
             <span class="hp-num" id="ui-front-hp">14/14</span>
           </div>
           <div class="hp-row">
             <span class="badge-pos pos-back">後衛</span>
+            <span style="width:16px;"></span>
             <span class="char-label" id="ui-back-name">✦ 仁部</span>
-            <div class="bar-track"><div class="bar-fill-blue" id="ui-back-bar" style="width:100%;"></div></div>
+            <div class="bar-track">
+              <div class="bar-ghost" id="ui-back-ghost" style="width:100%;"></div>
+              <div class="bar-fill-blue" id="ui-back-bar" style="width:100%;"></div>
+            </div>
             <span class="hp-num" id="ui-back-hp">11/11</span>
           </div>
         </div>
 
         <div class="hp-box" id="ui-enemy-box">
           <div class="hp-row">
-            <span style="font-weight:bold; color:var(--pink-beige-dark);" id="ui-enemy-name">✦ 周囲の気配：静寂</span>
+            <span style="font-weight:bold; color:var(--pink-beige-dark);" id="ui-enemy-name">✦ 静寂</span>
             <span class="hp-num" style="color:var(--pink-beige-dark);" id="ui-enemy-hp">-- / --</span>
           </div>
           <div class="hp-row">
-            <div class="bar-track"><div class="bar-fill-danger" id="ui-enemy-bar" style="width:0%;"></div></div>
+            <div class="bar-track">
+              <div class="bar-ghost" id="ui-enemy-ghost" style="width:0%;"></div>
+              <div class="bar-fill-danger" id="ui-enemy-bar" style="width:0%;"></div>
+            </div>
           </div>
-          <div style="font-size:10px; color:var(--text-sub);" id="ui-enemy-sub">アトリエで次の探索に備えよう</div>
+          <div style="font-size:10px; color:var(--text-sub);" id="ui-enemy-sub"></div>
         </div>
       </div>
     </section>
@@ -95,8 +103,8 @@
         <div class="action-grid-4" id="ui-action-grid">
           <button class="btn btn-primary" id="btn-cmd-atk" onclick="battleAttack()">✦ 攻撃</button>
           <button class="btn btn-soft" id="btn-cmd-heal" onclick="battleHeal()">✦ 回復</button>
-          <button class="btn btn-pink" id="btn-cmd-bomb" onclick="battleBomb()">✦ アイテム攻撃</button>
-          <button class="btn btn-soft" id="btn-cmd-swap" onclick="battleSwap()">✦ 陣形交代</button>
+          <button class="btn btn-pink" id="btn-cmd-bomb" onclick="battleBomb()">✦ フラム</button>
+          <button class="btn btn-soft" id="btn-cmd-swap" onclick="battleSwap()">✦ 交代 ✦✦✦</button>
         </div>
       </div>
     </section>
