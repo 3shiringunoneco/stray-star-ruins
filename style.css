@@ -605,14 +605,16 @@ button:disabled {
 }
 
 .op-title-pill {
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid var(--accent-beige-dark);
-  border-radius: 20px;
-  padding: 5px 18px;
-  font-size: 13px;
+  background: transparent;
+  border: none;
+  border-top: 1px solid rgba(168, 142, 104, 0.5);
+  border-bottom: 1px solid rgba(168, 142, 104, 0.5);
+  box-shadow: none;
+  padding: 4px 16px;
+  font-size: 14px;
   font-weight: bold;
-  color: var(--ash-blue-dark);
-  box-shadow: 0 3px 10px rgba(78, 104, 125, 0.08);
+  letter-spacing: 1.5px;
+  color: #A88E68;
 }
 
 .op-dialog-box {
