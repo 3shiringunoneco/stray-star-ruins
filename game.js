@@ -189,7 +189,7 @@ function generateFloor(floorNum) {
     pathSet.add(curR + ',' + curC);
   }
 
-  // その他マスの配置（mat_dust / mat_herb 修正 ＋ イベント増加版）
+  // その他マスの配置（正式タイプ名完全一致 ＋ イベント増加版）
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       if (pathSet.has(r + ',' + c)) continue;
@@ -199,11 +199,11 @@ function generateFloor(floorNum) {
       } else {
         const sub = Math.random();
         if (sub < 0.16) state.grid[r][c].type = 'wall';
-        else if (sub < 0.38) state.grid[r][c].type = 'mat_dust';
-        else if (sub < 0.52) state.grid[r][c].type = 'mat_herb';
+        else if (sub < 0.38) state.grid[r][c].type = 'dust';
+        else if (sub < 0.52) state.grid[r][c].type = 'herb';
         else if (sub < 0.75) state.grid[r][c].type = 'enemy';
         else if (sub < 0.95) state.grid[r][c].type = 'event';
-        else state.grid[r][c].type = 'spring';
+        else state.grid[r][c].type = 'rest';
       }
     }
   }
