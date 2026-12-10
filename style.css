@@ -506,15 +506,29 @@ button:disabled {
 }
 
 .badge-pos {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
   font-size: 9px;
   padding: 1px 4px;
   border-radius: 4px;
   font-weight: bold;
+  line-height: 1.2;
   flex-shrink: 0;
 }
 
-.pos-front { background: var(--ash-blue-dark); color: #fff; }
-.pos-back { background: #FAF8F5; border: 1px solid var(--accent-beige-dark); color: var(--text-main); }
+.pos-front {
+  background: var(--ash-blue-dark);
+  border: 1px solid var(--ash-blue-dark);
+  color: #fff;
+}
+
+.pos-back {
+  background: #FAF8F5;
+  border: 1px solid var(--accent-beige-dark);
+  color: var(--text-main);
+}
 .bar-track {
   position: relative;
   flex: 1;
