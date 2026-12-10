@@ -6,16 +6,18 @@ const ITEM_DB = {
 };
 
 const LANTERN_LEVELS = [
-  { lv: 1, name: '古びたランタン', maxLight: 14, ortho: 1, diag: 0, visionDesc: '上下左右1マス', costDust: 0 },
-  { lv: 2, name: '星詠のランタン', maxLight: 14, ortho: 2, diag: 1, visionDesc: '上下左右2マス・斜め1マス', costDust: 15 },
-  { lv: 3, name: '特製ランタン',   maxLight: 14, ortho: 3, diag: 2, visionDesc: '上下左右3マス・斜め2マス', costDust: 25 }
+  { lv: 1, name: '古びたランタン', maxLight: 15, ortho: 1, diag: 0, visionDesc: '上下左右1マス', costDust: 0 },
+  { lv: 2, name: '星詠のランタン', maxLight: 20, ortho: 2, diag: 1, visionDesc: '上下左右2マス・斜め1マス', costDust: 15 },
+  { lv: 3, name: '特製ランタン',   maxLight: 25, ortho: 3, diag: 2, visionDesc: '上下左右3マス・斜め2マス', costDust: 25 }
 ];
 
 const ENEMIES = [
-  { name: '霧の徘徊者', hp: 16, atk: 5, exp: 10, drop: 'mat_dust' },
-  { name: '硝子殻の甲虫', hp: 24, atk: 7, exp: 15, drop: 'mat_herb' },
-  { name: '迷い時計の影', hp: 32, atk: 9, exp: 22, drop: 'mat_dust' },
-  { name: '深淵の星守（階層主）', hp: 52, atk: 12, exp: 50, drop: 'mat_dust', isBoss: true }
+  { name: '霧の徘徊者', hp: 14, atk: 4, xp: 10 },
+  { name: '硝子殻の甲虫', hp: 18, atk: 5, xp: 14 },
+  { name: '迷い時計の影', hp: 22, atk: 6, xp: 18 },
+  { name: '星屑のゴーレム', hp: 26, atk: 7, xp: 22 },
+  { name: '深淵の番兵', hp: 30, atk: 8, xp: 26 },
+  { name: '遺跡の守護者', hp: 46, atk: 9, xp: 50, isBoss: true }
 ];
 
 const OP_STEPS = [
