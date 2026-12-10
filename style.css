@@ -787,3 +787,14 @@ button:disabled {
     max-height: 220px;
   }
 }
+.kuzu-quote-box {
+  margin-top: 5px;
+  padding: 4px 7px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px dashed var(--accent-beige-dark);
+  border-radius: 7px;
+  font-size: 10px;
+  color: var(--text-sub);
+  line-height: 1.4;
+  flex-shrink: 0;
+}
