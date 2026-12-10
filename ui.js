@@ -159,19 +159,23 @@ function renderMapArea() {
       const isCur = (r === state.pos.r && c === state.pos.c);
       const popCls = (state.lastRevealed === (r + ',' + c)) ? ' just-revealed' : '';
 
+      let arrow = '';
+      if (!isCur && isAdjacent(r, c) && tile.type !== 'wall') {
+        if (r < state.pos.r) arrow = '▲';
+        else if (r > state.pos.r) arrow = '▼';
+        else if (c < state.pos.c) arrow = '◀';
+        else if (c > state.pos.c) arrow = '▶';
+      }
+
       if (isCur) {
         html += '<div class="tile current' + popCls + '">✦</div>';
       } else if (tile.sighted && tile.type === 'wall') {
         html += '<div class="tile wall"></div>';
       } else if (tile.visited) {
-        html += '<div class="tile explored' + popCls + '" onclick="onTileClick(' + r + ',' + c + ')">' + icons[tile.type] + '</div>';
+        const disp = arrow ? arrow : icons[tile.type];
+        html += '<div class="tile explored' + popCls + '" onclick="onTileClick(' + r + ',' + c + ')">' + disp + '</div>';
       } else if (tile.sighted) {
-        if (isAdjacent(r, c)) {
-          let arrow = '✦';
-          if (r < state.pos.r) arrow = '▲';
-          else if (r > state.pos.r) arrow = '▼';
-          else if (c < state.pos.c) arrow = '◀';
-          else if (c > state.pos.c) arrow = '▶';
+        if (arrow) {
           html += '<div class="tile sighted adj" onclick="onTileClick(' + r + ',' + c + ')">' + arrow + '</div>';
         } else {
           html += '<div class="tile sighted"></div>';
