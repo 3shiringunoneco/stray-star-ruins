@@ -459,6 +459,10 @@ button:disabled {
   z-index: 2;
 }
 
+.tile.current.just-revealed {
+  animation: tileRevealPop 0.36s cubic-bezier(0.22, 1, 0.36, 1), currentLanternGlow 2.4s 0.36s infinite ease-in-out;
+}
+
 .hp-battle-strip {
   display: flex;
   flex-direction: column;
