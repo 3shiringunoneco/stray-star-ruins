@@ -136,7 +136,7 @@ function renderMapArea() {
       : '';
     area.innerHTML =
       '<div style="text-align:center; padding:12px; display:flex; flex-direction:column; gap:8px; align-items:center; color:var(--text-light);">' +
-      '<div style="font-weight:bold; color:var(--text-light); text-shadow:0 1px 4px rgba(0,0,0,0.25);">✦ まよいぼしの遺跡（全3F） ✦</div>' +
+      '<div style="font-weight:bold; color:var(--text-light); text-shadow:0 1px 4px rgba(0,0,0,0.25);">✦ まよいぼしの遺跡（全5F） ✦</div>' +
       '<div style="font-size:11px; color:rgba(255, 255, 255, 0.9); line-height:1.6;">' +
       '最深到達：<strong style="color:#FFFFFF;">' + save.bestFloor + 'F</strong> ／ 宮瀬遭遇：<strong style="color:#FFFFFF;">' + save.miyaseMetCount + '回</strong>' + clearBadge +
       '</div>' +
@@ -154,8 +154,8 @@ function renderMapArea() {
   };
 
   let html = '<div class="grid-board">';
-  for (let r = 0; r < 7; r++) {
-    for (let c = 0; c < 13; c++) {
+  for (let r = 0; r < 9; r++) {
+    for (let c = 0; c < 9; c++) {
       const tile = state.grid[r][c];
       const isCur = (r === state.pos.r && c === state.pos.c);
       const popCls = (state.lastRevealed === (r + ',' + c)) ? ' just-revealed' : '';
