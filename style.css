@@ -328,16 +328,15 @@ button:disabled {
   font-size: 9.5px;
   color: var(--text-sub);
 }
-
 .map-wrapper {
   flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(145deg, rgba(109, 136, 158, 0.08) 0%, rgba(230, 213, 184, 0.25) 100%);
-  border: 1.5px solid rgba(109, 136, 158, 0.35);
+  background: linear-gradient(145deg, #1E4460 0%, #2C5A78 52%, #3D6B89 100%);
+  border: 1.5px solid var(--ash-blue-dark);
   border-radius: 10px;
-  padding: 4px;
+  padding: 6px;
   margin-bottom: 0;
   overflow: hidden;
   container-type: size;
@@ -368,20 +367,21 @@ button:disabled {
 }
 
 .tile.fog {
-  background: rgba(230, 213, 184, 0.50);
+  background: transparent;
   border: 1px dashed var(--accent-beige-dark);
 }
 
 .tile.sighted {
-  background: rgba(255, 255, 255, 0.58);
-  border: 1px solid rgba(200, 178, 142, 0.35);
+  background: rgba(255, 255, 255, 0.45);
+  border: 1px solid rgba(200, 178, 142, 0.45);
   color: transparent;
   cursor: default;
 }
 
-.tile.sighted.adj {
-  background: var(--ash-blue-pale);
-  border: 1.5px dashed var(--ash-blue);
+.tile.sighted.adj,
+.tile.explored.adj {
+  background: rgba(235, 242, 247, 0.88);
+  border: 1.5px dashed var(--ash-blue-dark);
   color: var(--ash-blue-dark);
   font-size: 11px;
   cursor: pointer;
