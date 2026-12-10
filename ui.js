@@ -7,9 +7,6 @@ function renderAll() {
   document.getElementById('ui-relic-name').textContent = lan.name;
   document.getElementById('tab-exchange').textContent = '✦ 交換所（' + save.kuzuPoint + '枚）';
 
-  document.getElementById('ui-light-text').textContent = state.light + ' / ' + state.maxLight;
-  document.getElementById('ui-light-bar').style.width = ((state.light / state.maxLight) * 100) + '%';
-
   const pool = state.mode === 'explore' ? state.bag : save.warehouse;
   const topRecoverBtn = document.getElementById('btn-recover-light');
   if (topRecoverBtn) {
