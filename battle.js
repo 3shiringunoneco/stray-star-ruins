@@ -1,5 +1,5 @@
 function startBattle(isBoss) {
-  const base = isBoss ? ENEMIES[3] : ENEMIES[Math.min(state.floor - 1, 2)];
+  const base = isBoss ? ENEMIES[5] : ENEMIES[Math.min(state.floor - 1, 4)];
   const scale = (state.floor - 1);
   state.enemy = {
     name: base.name,
