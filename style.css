@@ -395,9 +395,9 @@ button:disabled {
 }
 
 .tile.current {
-  background: var(--pink-beige-pale);
-  border: 2px solid var(--ash-blue-dark);
-  color: var(--ash-blue-dark);
+  background: #F4DFD8;
+  border: 2px solid var(--accent-beige-dark);
+  color: var(--accent-beige-dark);
 }
 
 .tile.wall {
