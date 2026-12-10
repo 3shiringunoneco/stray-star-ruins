@@ -132,18 +132,19 @@ function renderMapArea() {
   if (state.mode === 'atelier') {
     header.innerHTML = '<span class="star">✦</span>星見のアトリエ';
     const clearBadge = (save.clearCount && save.clearCount > 0)
-      ? ' ／ <span style="color:var(--pink-beige-dark); font-weight:bold;">★踏破 ' + save.clearCount + '回</span>'
+      ? ' ／ <span style="color:#F4D5CE; font-weight:bold;">★踏破 ' + save.clearCount + '回</span>'
       : '';
     area.innerHTML =
-      '<div style="text-align:center; padding:12px; display:flex; flex-direction:column; gap:8px; align-items:center;">' +
-      '<div style="font-weight:bold; color:var(--ash-blue-dark);">✦ まよいぼしの遺跡（全3F） ✦</div>' +
-      '<div style="font-size:11px; color:var(--text-sub); line-height:1.6;">' +
-      '最深到達：<strong>' + save.bestFloor + 'F</strong> ／ 宮瀬遭遇：<strong>' + save.miyaseMetCount + '回</strong>' + clearBadge +
+      '<div style="text-align:center; padding:12px; display:flex; flex-direction:column; gap:8px; align-items:center; color:var(--text-light);">' +
+      '<div style="font-weight:bold; color:var(--text-light); text-shadow:0 1px 4px rgba(0,0,0,0.25);">✦ まよいぼしの遺跡（全3F） ✦</div>' +
+      '<div style="font-size:11px; color:rgba(255, 255, 255, 0.9); line-height:1.6;">' +
+      '最深到達：<strong style="color:#FFFFFF;">' + save.bestFloor + 'F</strong> ／ 宮瀬遭遇：<strong style="color:#FFFFFF;">' + save.miyaseMetCount + '回</strong>' + clearBadge +
       '</div>' +
       '<button class="btn btn-primary" style="flex:none; padding:7px 22px;" onclick="startExpedition()">✦ 遺跡へ出発（' + save.day + '日目） ✦</button>' +
       '</div>';
     return;
   }
+
 
   header.innerHTML = '<span class="star">✦</span>まよいぼしの遺跡 ' + state.floor + 'F / ' + state.maxFloors + 'F';
 
