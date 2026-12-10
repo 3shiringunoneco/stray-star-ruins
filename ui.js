@@ -172,8 +172,11 @@ function renderMapArea() {
       } else if (tile.sighted && tile.type === 'wall') {
         html += '<div class="tile wall"></div>';
       } else if (tile.visited) {
-        const disp = arrow ? arrow : icons[tile.type];
-        html += '<div class="tile explored' + popCls + '" onclick="onTileClick(' + r + ',' + c + ')">' + disp + '</div>';
+        if (arrow) {
+          html += '<div class="tile explored adj' + popCls + '" onclick="onTileClick(' + r + ',' + c + ')">' + arrow + '</div>';
+        } else {
+          html += '<div class="tile explored' + popCls + '" onclick="onTileClick(' + r + ',' + c + ')">' + icons[tile.type] + '</div>';
+        }
       } else if (tile.sighted) {
         if (arrow) {
           html += '<div class="tile sighted adj" onclick="onTileClick(' + r + ',' + c + ')">' + arrow + '</div>';
