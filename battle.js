@@ -133,8 +133,18 @@ function winBattle() {
   const wasBoss = state.enemy.isBoss;
   const gainedExp = state.enemy.exp;
 
-  state.bag[dropId] = (state.bag[dropId] || 0) + 1;
-  addLog('✦ 「' + state.enemy.name + '」を撃破！「' + ITEM_DB[dropId].name + '」と経験値' + gainedExp + 'を獲得！', 'event');
+  if (!wasBoss && state.floor >= 4) {
+    state.bag.mat_dust = (state.bag.mat_dust || 0) + 1;
+    if (Math.random() < 0.5) {
+      state.bag.mat_herb = (state.bag.mat_herb || 0) + 1;
+      addLog('✦ 「' + state.enemy.name + '」を撃破！「' + ITEM_DB.mat_dust.name + '」と「' + ITEM_DB.mat_herb.name + '」、経験値' + gainedExp + 'を獲得！', 'event');
+    } else {
+      addLog('✦ 「' + state.enemy.name + '」を撃破！「' + ITEM_DB.mat_dust.name + '」と経験値' + gainedExp + 'を獲得！', 'event');
+    }
+  } else {
+    state.bag[dropId] = (state.bag[dropId] || 0) + 1;
+    addLog('✦ 「' + state.enemy.name + '」を撃破！「' + ITEM_DB[dropId].name + '」と経験値' + gainedExp + 'を獲得！', 'event');
+  }
   state.enemy = null;
 
   state.exp += gainedExp;
