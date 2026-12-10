@@ -428,7 +428,7 @@ function triggerTileEvent(tile) {
   } else if (tile.type === 'stairs') {
     addLog('✦ 下層へ続く階段を見つけた。', 'event');
   } else if (tile.type === 'event') {
-    if (Math.random() < 0.3) {
+    if (Math.random() < 0.25) {
       save.miyaseMetCount += 1;
       const ev = pickRandom(MIYASE_EVENTS);
       state.bag[ev.gift] = (state.bag[ev.gift] || 0) + 1;
