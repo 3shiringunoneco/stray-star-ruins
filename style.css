@@ -368,8 +368,8 @@ button:disabled {
 }
 
 .tile.fog {
-  background: rgba(255, 255, 255, 0.42);
-  border: 1px dashed rgba(109, 136, 158, 0.28);
+  background: rgba(230, 213, 184, 0.50);
+  border: 1px dashed var(--accent-beige-dark);
 }
 
 .tile.sighted {
