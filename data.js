@@ -12,12 +12,12 @@ const LANTERN_LEVELS = [
 ];
 
 const ENEMIES = [
-  { name: '霧の徘徊者', hp: 14, atk: 4, xp: 10 },
-  { name: '硝子殻の甲虫', hp: 18, atk: 5, xp: 14 },
-  { name: '迷い時計の影', hp: 22, atk: 6, xp: 18 },
-  { name: '星屑のゴーレム', hp: 26, atk: 7, xp: 22 },
-  { name: '深淵の番兵', hp: 30, atk: 8, xp: 26 },
-  { name: '遺跡の守護者', hp: 46, atk: 9, xp: 50, isBoss: true }
+  { name: '霧の徘徊者', hp: 14, atk: 4, exp: 10, drop: 'mat_dust' },
+  { name: '硝子殻の甲虫', hp: 18, atk: 5, exp: 14, drop: 'mat_herb' },
+  { name: '迷い時計の影', hp: 22, atk: 6, exp: 18, drop: 'mat_dust' },
+  { name: '星屑のゴーレム', hp: 26, atk: 7, exp: 22, drop: 'mat_dust' },
+  { name: '深淵の番兵', hp: 30, atk: 8, exp: 26, drop: 'mat_dust' },
+  { name: '遺跡の守護者', hp: 46, atk: 9, exp: 50, drop: 'mat_dust', isBoss: true }
 ];
 
 const OP_STEPS = [
