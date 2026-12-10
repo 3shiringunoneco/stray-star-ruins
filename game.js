@@ -4,15 +4,15 @@ let state = {
   mode: 'atelier',
   atelierTab: 'relics',
   floor: 1,
-  maxFloors: 3,
+  maxFloors: 5,
   level: 1,
   exp: 0,
   nextExp: 15,
   hotaru: { name: '蛍', hp: 14, maxHp: 14 },
   nibe:   { name: '仁部', hp: 11, maxHp: 11 },
   frontChar: 'hotaru',
-  light: 14,
-  maxLight: 14,
+  light: 15,
+  maxLight: 15,
   lowLightWarned: false,
   darkSteps: 0,
   bag: { mat_dust: 0, mat_herb: 0, heal_salve: 0, bomb_flam: 0 },
@@ -57,7 +57,7 @@ function persistSave() {
 
 function addLog(text, speaker) {
   state.logs.push({ speaker: speaker || 'system', text: text });
-  if (state.logs.length > 50) state.logs.shift();
+  if (state.logs.length > 80) state.logs.shift();
 }
 
 function pickRandom(arr) {
@@ -114,8 +114,8 @@ function updateLanternSight() {
   const pr = state.pos.r;
   const pc = state.pos.c;
 
-  for (let r = 0; r < 7; r++) {
-    for (let c = 0; c < 13; c++) {
+  for (let r = 0; r < 9; r++) {
+    for (let c = 0; c < 9; c++) {
       const dr = Math.abs(r - pr);
       const dc = Math.abs(c - pc);
       const isOrtho = (dr === 0 && dc <= lan.ortho) || (dc === 0 && dr <= lan.ortho);
@@ -128,58 +128,87 @@ function updateLanternSight() {
 }
 
 function generateFloor(floorNum) {
-  const rows = 7, cols = 13;
-  const grid = [];
+  const rows = 9, cols = 9;
+  state.grid = [];
   for (let r = 0; r < rows; r++) {
     const row = [];
     for (let c = 0; c < cols; c++) {
-      row.push({ r: r, c: c, type: 'empty', sighted: false, visited: false, cleared: false });
+      row.push({ type: 'empty', visited: false, sighted: false });
     }
-    grid.push(row);
+    state.grid.push(row);
   }
 
+  // スタート地点を盤面全体からランダム決定
   const startR = Math.floor(Math.random() * rows);
-  const startC = 0;
+  const startC = Math.floor(Math.random() * cols);
   state.pos = { r: startR, c: startC };
-  state.lastRevealed = null;
-  grid[startR][startC].type = 'start';
-  grid[startR][startC].sighted = true;
-  grid[startR][startC].visited = true;
-  grid[startR][startC].cleared = true;
+  state.grid[startR][startC].type = 'start';
+  state.grid[startR][startC].visited = true;
 
-  let curR = startR, curC = startC;
-  const pathCells = [{ r: curR, c: curC }];
-  while (curC < cols - 1) {
-    const moves = [];
-    if (curC < cols - 1) moves.push({ r: curR, c: curC + 1 });
-    if (curR > 0 && Math.random() < 0.45) moves.push({ r: curR - 1, c: curC });
-    if (curR < rows - 1 && Math.random() < 0.45) moves.push({ r: curR + 1, c: curC });
-    const next = moves[Math.floor(Math.random() * moves.length)];
-    curR = next.r;
-    curC = next.c;
-    if (!pathCells.some(function(p) { return p.r === curR && p.c === curC; })) {
-      pathCells.push({ r: curR, c: curC });
-    }
-  }
-
-  const goal = pathCells[pathCells.length - 1];
-  grid[goal.r][goal.c].type = (floorNum === state.maxFloors) ? 'altar' : 'stairs';
-
-  const eventPool = ['wall', 'wall', 'dust', 'herb', 'enemy', 'enemy', 'event', 'rest'];
-  const pathEventPool = ['dust', 'herb', 'enemy', 'event', 'rest'];
-
+  // スタートからマンハッタン距離8歩以上のマスからゴール（階段/祭壇）をランダム決定
+  const goalCandidates = [];
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
-      if (grid[r][c].type !== 'empty') continue;
-      if (Math.random() < 0.50) {
-        grid[r][c].type = 'empty';
+      const dist = Math.abs(r - startR) + Math.abs(c - startC);
+      if (dist >= 8) goalCandidates.push({ r, c });
+    }
+  }
+  const goal = goalCandidates[Math.floor(Math.random() * goalCandidates.length)];
+  const goalType = (floorNum === state.maxFloors) ? 'altar' : 'stairs';
+  state.grid[goal.r][goal.c].type = goalType;
+
+  // スタートからゴールまでの通行保証ルート生成
+  const pathSet = new Set([startR + ',' + startC, goal.r + ',' + goal.c]);
+  let curR = startR, curC = startC;
+  while (curR !== goal.r || curC !== goal.c) {
+    const moves = [];
+    if (curR < goal.r) moves.push({ dr: 1, dc: 0 });
+    if (curR > goal.r) moves.push({ dr: -1, dc: 0 });
+    if (curC < goal.c) moves.push({ dr: 0, dc: 1 });
+    if (curC > goal.c) moves.push({ dr: 0, dc: -1 });
+    // 25%の確率で少し寄り道ステップを混ぜる
+    if (Math.random() < 0.25) {
+      const side = [
+        { dr: -1, dc: 0 }, { dr: 1, dc: 0 },
+        { dr: 0, dc: -1 }, { dr: 0, dc: 1 }
+      ].filter(m => {
+        const nr = curR + m.dr, nc = curC + m.dc;
+        return nr >= 0 && nr < rows && nc >= 0 && nc < cols;
+      });
+      if (side.length > 0) {
+        const pick = side[Math.floor(Math.random() * side.length)];
+        curR += pick.dr;
+        curC += pick.dc;
+        pathSet.add(curR + ',' + curC);
+        continue;
+      }
+    }
+    const step = moves[Math.floor(Math.random() * moves.length)];
+    curR += step.dr;
+    curC += step.dc;
+    pathSet.add(curR + ',' + curC);
+  }
+
+  // その他マスの配置（壁 -10% / 敵 +10%）
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (pathSet.has(r + ',' + c)) continue;
+      const rnd = Math.random();
+      if (rnd < 0.50) {
+        state.grid[r][c].type = 'empty';
       } else {
-        const isOnMainPath = pathCells.some(function(p) { return p.r === r && p.c === c; });
-        grid[r][c].type = isOnMainPath ? pickRandom(pathEventPool) : pickRandom(eventPool);
+        const sub = Math.random();
+        if (sub < 0.18) state.grid[r][c].type = 'wall';
+        else if (sub < 0.40) state.grid[r][c].type = 'dust';
+        else if (sub < 0.55) state.grid[r][c].type = 'herb';
+        else if (sub < 0.82) state.grid[r][c].type = 'enemy';
+        else if (sub < 0.94) state.grid[r][c].type = 'event';
+        else state.grid[r][c].type = 'spring';
       }
     }
   }
-  state.grid = grid;
+
+  state.lastRevealed = null;
   updateLanternSight();
 }
 
@@ -238,7 +267,7 @@ function returnToAtelier(isDefeated) {
     state.bag = { mat_dust: 0, mat_herb: 0, heal_salve: 0, bomb_flam: 0 };
     addLog('✦ 力尽きてしまった……携行していたアイテムをすべて失った！', 'event');
     addLog('<span class="name-hotaru">蛍</span>「すみません……次はもっと慎重に進みます」', 'hotaru');
-    addLog('<span class="name-nibe">仁部</span>「大丈夫だよ。次はもう少し慎重に進もう」', 'nibe');
+    addLog('<span class="name-nibe">仁部</span>「大丈夫大丈夫、とにかく帰れてよかった」', 'nibe');
     state.kuzuQuote = '✦ くずぼし「とにかく無事でよかったです」';
   } else {
     const herbs = state.bag.mat_herb || 0;
