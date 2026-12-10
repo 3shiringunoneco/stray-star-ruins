@@ -15,6 +15,7 @@
 <body>
 
 <div class="app-grid">
+  <!-- 左カラム：探索状況・アトリエ欄 -->
   <div class="col-left">
     <section class="glass-panel">
       <div class="panel-title">
@@ -28,14 +29,6 @@
         <span class="pill"><span class="star">✦</span><span id="ui-day">1日目</span></span>
         <span class="pill"><span class="star">✦</span><span id="ui-location">アトリエ</span></span>
         <span class="pill"><span class="star">✦</span><span id="ui-relic-name">古びたランタン</span></span>
-      </div>
-
-      <div class="light-gauge-box">
-        <div class="light-header">
-          <span><span class="star">✦</span>ランタンの光輝 <span id="ui-light-text">15 / 15</span></span>
-          <button class="btn btn-mini" id="btn-recover-light" onclick="recoverLightWithDust()">✦ 補給 (+5) ✦</button>
-        </div>
-        <div class="bar-track"><div class="bar-fill-blue" id="ui-light-bar" style="width:100%;"></div></div>
       </div>
 
       <div class="bag-label" id="ui-bag-label">✦ 預かり（くずぼし）</div>
@@ -56,13 +49,23 @@
     </section>
   </div>
 
-  <div class="col-right">
+  <!-- 中央カラム：遺跡探索マップ -->
+  <div class="col-center">
     <section class="glass-panel">
       <div class="panel-title">
         <span id="ui-map-header"><span class="star">✦</span>まよいぼしの遺跡</span>
-        <span style="font-size:10.5px; font-weight:bold; color:var(--ash-blue-dark);" id="ui-party-lv">探索 Lv.1</span>
       </div>
       <div class="map-wrapper" id="ui-map-area"></div>
+    </section>
+  </div>
+
+  <!-- 右カラム：HP・敵情報・冒険ログ・戦闘コマンド -->
+  <div class="col-right">
+    <section class="glass-panel">
+      <div class="panel-title">
+        <span><span class="star">✦</span>戦況・ステータス</span>
+        <span style="font-size:10.5px; font-weight:bold; color:var(--ash-blue-dark);" id="ui-party-lv">探索 Lv.1</span>
+      </div>
 
       <div class="hp-battle-strip">
         <div class="hp-box">
@@ -102,6 +105,9 @@
     </section>
 
     <section class="glass-panel">
+      <div class="panel-title">
+        <span><span class="star">✦</span>冒険ログ・行動</span>
+      </div>
       <div class="log-and-actions">
         <div class="log-box" id="ui-log-box"></div>
         <div class="action-grid-4" id="ui-action-grid">
