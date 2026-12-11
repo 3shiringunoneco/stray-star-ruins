@@ -315,6 +315,17 @@ function returnToAtelier(isDefeated) {
     }
   }
 
+  // 30日経過（31日目に突入）でタイムアップED
+  if (save.day > 30) {
+    save.day = 30;
+    TIMEUP_GAMEOVER_ED.forEach(function(l) { addLog(l.text, l.speaker); });
+    state.kuzuQuote = '✦ くずぼし「お疲れさまでした！」';
+    persistSave();
+    renderAll();
+    if (typeof showTimeUpModal === 'function') showTimeUpModal();
+    return;
+  }
+
   persistSave();
   renderAll();
 }
