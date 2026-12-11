@@ -1,8 +1,8 @@
 const ITEM_DB = {
   mat_dust: { id: 'mat_dust', name: '星屑の欠片', type: 'material', desc: '光輝の補給やランタン強化に使う', icon: '✧' },
   mat_herb: { id: 'mat_herb', name: '薬草', type: 'material', desc: 'アトリエで引換券（枚）と交換', icon: '✧' },
-  heal_salve: { id: 'heal_salve', name: 'ヒーリングサルヴ', type: 'consumable', desc: '味方全体のHPを14回復', icon: '✦' },
-  bomb_flam: { id: 'bomb_flam', name: 'フラム', type: 'consumable', desc: '敵に16の固定ダメージ', icon: '✦' }
+  heal_salve: { id: 'heal_salve', name: 'ヒーリングサルヴ', type: 'consumable', desc: '味方全体のHPを全回復', icon: '✦' },
+  bomb_flam: { id: 'bomb_flam', name: 'フラム', type: 'consumable', desc: '敵に高威力ダメージ（18＋Lv補正）', icon: '✦' }
 };
 
 const LANTERN_LEVELS = [
@@ -90,7 +90,7 @@ const BOSS_CLEAR_ED = [
   { speaker: 'hotaru', text: '<span class="name-hotaru">蛍</span>「そう言っていただけると、嬉しいです」' },
   { speaker: 'nibe',   text: '<span class="name-nibe">仁部</span>「さて、あとは無事に帰るだけだね」' },
   { speaker: 'hotaru', text: '<span class="name-hotaru">蛍</span>「はい。最後まで気を抜かずに帰りましょう」' },
-  { speaker: 'event',  text: '✦ 【踏破達成】深淵の星守を撃破した！遺跡3Fの踏破に成功しました。' }
+  { speaker: 'event',  text: '✦ 【踏破達成】深淵の星守を撃破した！遺跡5Fの踏破に成功しました。' }
 ];
 
 const MIYASE_EVENTS = [
