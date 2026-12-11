@@ -3,9 +3,9 @@ function startBattle(isBoss) {
   const scale = (state.floor - 1);
   state.enemy = {
     name: base.name,
-    hp: base.hp + scale * 6,
-    maxHp: base.hp + scale * 6,
-    atk: base.atk + scale * 2 + (state.light === 0 ? 2 : 0),
+    hp: base.hp + scale * 8,
+    maxHp: base.hp + scale * 8,
+    atk: base.atk + Math.ceil(scale * 1.5) + (state.light === 0 ? 2 : 0),
     exp: base.exp + scale * 6,
     drop: base.drop,
     isBoss: !!base.isBoss
@@ -32,7 +32,7 @@ function startReaperBattle() {
 function getCharAtk(charKey) {
   const lv = state.level - 1;
   if (charKey === 'hotaru') {
-    return 8 + lv * 3;
+    return 7 + lv * 2;
   }
   return 4 + lv * 2;
 }
@@ -119,7 +119,6 @@ function battleSwap() {
   if (state.enemy.hp === 0) { winBattle(); return; }
   renderAll();
 }
-
 function enemyTurn() {
   if (!state.enemy) return;
   const rawDmg = state.enemy.atk;
@@ -139,17 +138,6 @@ function enemyTurn() {
   if (state.hotaru.hp === 0 || state.nibe.hp === 0) {
     returnToAtelier(true);
     return;
-  }
-
-  if (state.frontChar === 'nibe') {
-    const regen = state.level;
-    const beforeH = state.hotaru.hp;
-    const beforeN = state.nibe.hp;
-    state.hotaru.hp = Math.min(state.hotaru.maxHp, state.hotaru.hp + regen);
-    state.nibe.hp = Math.min(state.nibe.maxHp, state.nibe.hp + regen);
-    if (state.hotaru.hp > beforeH || state.nibe.hp > beforeN) {
-      addLog('✦ 後衛の<span class="name-hotaru">蛍</span>の支援！二人のHPが' + regen + '回復した。', 'hotaru');
-    }
   }
 }
 
@@ -171,6 +159,21 @@ function winBattle() {
     addLog('✦ 「' + state.enemy.name + '」を撃破！「' + ITEM_DB[dropId].name + '」と経験値' + gainedExp + 'を獲得！', 'event');
   }
   state.enemy = null;
+
+  // 蛍が後衛のまま戦闘終了したときの割合回復（最大HPの15%）
+  if (state.frontChar === 'nibe') {
+    const healH = Math.max(1, Math.floor(state.hotaru.maxHp * 0.15));
+    const healN = Math.max(1, Math.floor(state.nibe.maxHp * 0.15));
+    const beforeH = state.hotaru.hp;
+    const beforeN = state.nibe.hp;
+    state.hotaru.hp = Math.min(state.hotaru.maxHp, state.hotaru.hp + healH);
+    state.nibe.hp = Math.min(state.nibe.maxHp, state.nibe.hp + healN);
+    const actualH = state.hotaru.hp - beforeH;
+    const actualN = state.nibe.hp - beforeN;
+    if (actualH > 0 || actualN > 0) {
+      addLog('✦ 戦闘後、後衛の<span class="name-hotaru">蛍</span>が応急手当をした！（蛍HP+' + actualH + '／仁部HP+' + actualN + '）', 'hotaru');
+    }
+  }
 
   state.exp += gainedExp;
   while (state.exp >= state.nextExp) {
