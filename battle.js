@@ -251,6 +251,38 @@ function upgradeLantern() {
   renderAll();
 }
 
+function showTimeUpModal() {
+  const modal = document.getElementById('ui-result-modal');
+  if (!modal) return;
+  const card = modal.querySelector('.modal-card');
+  if (card) {
+    card.innerHTML =
+      '<div style="font-weight:bold; font-size:14px; color:var(--pink-beige-dark); margin-bottom:6px;">' +
+      '✦ 1ヶ月経過・遺跡消滅 ✦' +
+      '</div>' +
+      '<div style="font-size:11px; color:var(--text-sub); margin-bottom:10px; line-height:1.5;">' +
+      '30日が経過し、まよいぼしの遺跡は霧の彼方へ消えてしまいました。' +
+      '</div>' +
+      '<div class="result-stats">' +
+      '<div>✦ 経過日数：<strong>30日目（期限満了）</strong></div>' +
+      '<div>✦ 最深到達階層：<strong>' + save.bestFloor + 'F</strong></div>' +
+      '<div>✦ 累計踏破回数：<strong>' + (save.clearCount || 0) + '回</strong></div>' +
+      '<div>✦ 宮瀬遭遇回数：<strong>' + save.miyaseMetCount + '回</strong></div>' +
+      '</div>' +
+      '<div style="display:flex; flex-direction:column; gap:6px; margin-top:12px;">' +
+      '<button class="btn btn-primary" onclick="forceResetFromTimeUp()">✧ 1日目からやり直す ✧</button>' +
+      '</div>';
+  }
+  modal.style.display = 'flex';
+}
+
+function forceResetFromTimeUp() {
+  try {
+    localStorage.removeItem('mayoiboshi_ruins_save_v6');
+  } catch (e) {}
+  location.reload();
+}
+
 function redeemPointItem(itemId, cost) {
   if (state.mode !== 'atelier' || save.kuzuPoint < cost) return;
   save.kuzuPoint -= cost;
