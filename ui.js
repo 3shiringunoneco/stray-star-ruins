@@ -27,12 +27,7 @@ function renderAll() {
   if (state.mode === 'atelier') {
     topActions.innerHTML = '';
   } else {
-    const curTile = state.grid[state.pos.r][state.pos.c];
-    if (curTile.type === 'stairs') {
-      topActions.innerHTML = '<button class="btn btn-primary" onclick="openStairsModal()" ' + (state.enemy ? 'disabled' : '') + '>✦ 階段を調べる ✦</button><button class="btn btn-soft" onclick="returnToAtelier(false)" ' + (state.enemy ? 'disabled' : '') + '>✦ 帰還 ✦</button>';
-    } else {
-      topActions.innerHTML = '<button class="btn btn-soft" onclick="returnToAtelier(false)" ' + (state.enemy ? 'disabled' : '') + '>✦ 帰還 ✦</button>';
-    }
+    topActions.innerHTML = '<button class="btn btn-soft" onclick="returnToAtelier(false)" ' + (state.enemy ? 'disabled' : '') + '>✦ 帰還 ✦</button>';
   }
 
   document.getElementById('ui-kuzuboshi').textContent = state.kuzuQuote;
