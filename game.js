@@ -411,9 +411,12 @@ function onTileClick(r, c) {
 
   if (isFirstVisit && !tile.cleared) {
     triggerTileEvent(tile);
+  } else if (tile.type === 'stairs' && !state.enemy) {
+    if (typeof openStairsModal === 'function') openStairsModal();
   }
   renderAll();
 }
+
 
 function triggerTileEvent(tile) {
   tile.cleared = true;
