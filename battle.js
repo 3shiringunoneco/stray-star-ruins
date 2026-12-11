@@ -82,7 +82,6 @@ function battleHeal() {
   state.nibe.hp = state.nibe.maxHp;
   state.swapCooldown = false;
   addLog('✦ 「ヒーリングサルヴ」で二人のHPが全回復した！', 'event');
-  if (state.enemy) enemyTurn();
   renderAll();
 }
 
