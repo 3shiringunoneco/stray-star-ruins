@@ -2,7 +2,7 @@ const ITEM_DB = {
   mat_dust: { id: 'mat_dust', name: '星屑の欠片', type: 'material', desc: '光輝の補給やランタン強化に使う', icon: '✧' },
   mat_herb: { id: 'mat_herb', name: '薬草', type: 'material', desc: 'アトリエで引換券（枚）と交換', icon: '✧' },
   heal_salve: { id: 'heal_salve', name: 'ヒーリングサルヴ', type: 'consumable', desc: '味方全体のHPを全回復', icon: '✦' },
-  bomb_flam: { id: 'bomb_flam', name: 'フラム', type: 'consumable', desc: '敵に高威力ダメージ（18＋Lv補正）', icon: '✦' }
+  bomb_flam: { id: 'bomb_flam', name: 'フラム', type: 'consumable', desc: '敵に大ダメージ', icon: '✦' }
 };
 
 const LANTERN_LEVELS = [
