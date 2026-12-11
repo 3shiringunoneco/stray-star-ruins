@@ -264,7 +264,7 @@ function renderAtelierContent() {
       '<button class="btn btn-primary" style="flex:none; padding:4px 10px;" onclick="redeemPointItem(\'heal_salve\', 2)" ' + (!canSalve ? 'disabled' : '') + '>✦ 交換 ✦</button>' +
       '</div>' +
       '<div class="list-item">' +
-      '<div class="list-item-info"><span style="font-weight:bold;">✦ フラム</span><span class="item-sub">敵に高威力ダメージ（18＋Lv補正／必要 3 枚）</span></div>' +
+      '<div class="list-item-info"><span style="font-weight:bold;">✦ フラム</span><span class="item-sub">敵に大ダメージ／必要 3 枚）</span></div>' +
       '<button class="btn btn-primary" style="flex:none; padding:4px 10px;" onclick="redeemPointItem(\'bomb_flam\', 3)" ' + (!canFlam ? 'disabled' : '') + '>✦ 交換 ✦</button>' +
       '</div>';
   }
