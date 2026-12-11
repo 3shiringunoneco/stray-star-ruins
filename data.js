@@ -206,6 +206,6 @@ const DEFAULT_SAVE = {
   lanternLv: 1,
   kuzuPoint: 0,
   clearCount: 0,
-  warehouse: { mat_dust: 0, mat_herb: 0, heal_salve: 1, bomb_flam: 1 },
+  warehouse: { mat_dust: 1, mat_herb: 0, heal_salve: 1, bomb_flam: 1 },
   miyaseMetCount: 0
 };
