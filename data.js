@@ -22,14 +22,20 @@ const ENEMIES = [
 
 
 const OP_STEPS = [
-  { speaker: '蛍', cls: 'name-hotaru', text: '「入るたびに構造が変わる遺跡、ということですか？」' },
-  { speaker: 'くずぼし', cls: '', text: '「そうなんです！ 貴重な薬草や星屑の欠片がたくさん見つかるんですよ」' },
-  { speaker: 'くずのは', cls: '', text: '「自分たちより、二人に頼んだほうが確実」' },
-  { speaker: 'くずぼし', cls: '', text: '「蛍さん、仁部さん。探索をお願いしてもいいですか？」' },
-  { speaker: 'くずのは', cls: '', text: '「フラムと回復薬はこっちで用意する」' },
-  { speaker: '蛍', cls: 'name-hotaru', text: '「分かりました。お引き受けします」' },
-  { speaker: '仁部', cls: 'name-nibe', text: '「うん。どんな場所なのか、ちょっと楽しみだね」' }
+  { speaker: 'くずぼし', cls: '', text: '「星降る森の奥に、突然見慣れない不思議なダンジョンが現れたんです！」' },
+  { speaker: 'くずのは', cls: '', text: '「いつもの感じだと、たぶん1ヶ月くらいで消失する」' },
+  { speaker: 'くずぼし', cls: '', text: '「中には濃い霧と魔物がいて、私とくずのはちゃんだけでは奥まで進めなくて……」' },
+  { speaker: 'くずぼし', cls: '', text: '「そういうわけで、冒険者の蛍さんと仁部さんに採取と探索をお願いしたいんです！」' },
+  { speaker: 'くずのは', cls: '', text: '「霧の中で消えないように、星屑の欠片を燃料にする特製ランタンも用意した」' },
+  { speaker: 'くずぼし', cls: '', text: '「星屑の欠片を持って帰ってきてくれれば、そのランタンをどんどん強化できますし、」' },
+  { speaker: 'くずぼし', cls: '', text: '「薬草はアトリエの『引換券』と交換して、回復薬やフラムをお渡しできますよ！」' },
+  { speaker: 'くずのは', cls: '', text: '「まさにウィンウィン」' },
+  { speaker: 'くずぼし', cls: '', text: '「それと、ダンジョンから出ると中での経験もリセットされる不思議なお決まりもあるんです」' },
+  { speaker: '仁部', cls: 'name-nibe', text: '「なるほど、期限が来る前に１回の探索で最深部までたどり着く必要があるってことだね」' },
+  { speaker: '蛍', cls: 'name-hotaru', text: '「わかりました。ランタンの光輝も管理しながら、慎重に進みましょう」' },
+  { speaker: '仁部', cls: 'name-nibe', text: '「よし、お引き受けしようか。気をつけて行こうね、蛍さん」' }
 ];
+
 
 const DEPART_LINES = [
   [
@@ -63,7 +69,7 @@ const DESCEND_LINES = {
 
 const LOW_LIGHT_LINES = [
   [
-    { speaker: 'nibe',   text: '<span class="name-nibe">仁部</span>「ランタンの火が心もとないね。星屑を使うか、戻るか」' },
+    { speaker: 'nibe',   text: '<span class="name-nibe">仁部</span>「ランタンの光が心もとないね。星屑を使うか、戻るか」' },
     { speaker: 'hotaru', text: '<span class="name-hotaru">蛍</span>「霧も迫ってきています。あまり時間はありませんね」' }
   ],
   [
@@ -98,9 +104,9 @@ const MIYASE_EVENTS = [
   {
     intro: '✦ 壁にもたれて休んでいる宮瀬に遭遇した',
     lines: [
-      { speaker: 'system', text: '宮瀬「お、<span class="name-nibe">仁部</span>と里中か。ちょっと休んでただけだ」' },
-      { speaker: 'nibe',   text: '<span class="name-nibe">仁部</span>「こんなところで休憩とは、余裕だね」' },
-      { speaker: 'system', text: '宮瀬「お前らも休んでけ」' }
+      { speaker: 'system', text: '宮瀬「お、<span class="name-nibe">仁部</span>と<span class="name-hotaru">蛍</span>か。ちょっと休んでた」' },
+      { speaker: 'nibe',   text: '<span class="name-nibe">仁部</span>「ほんとに？」' },
+      { speaker: 'system', text: '宮瀬「……これやる」' }
     ],
     gift: 'heal_salve'
   },
@@ -158,17 +164,17 @@ const MIYASE_EVENTS = [
     intro: '✦ 魔物の痕跡を眺めている宮瀬に遭遇した',
     lines: [
       { speaker: 'nibe',   text: '<span class="name-nibe">仁部</span>「何か気になるものでも？」' },
-      { speaker: 'system', text: '宮瀬「いや。もういないみたいだぞ」' },
-      { speaker: 'hotaru', text: '<span class="name-hotaru">蛍</span>「そうなんですね。ありがとうございます！」' }
+      { speaker: 'system', text: '宮瀬「いや。痕跡だけだな。これやる」' },
+      { speaker: 'hotaru', text: '<span class="name-hotaru">蛍</span>「ありがとうございます」' }
     ],
     gift: 'bomb_flam'
   },
   {
     intro: '✦ 寝ている宮瀬に遭遇した',
     lines: [
-      { speaker: 'system', text: '宮瀬「<span class="name-nibe">仁部</span>に<span class="name-hotaru">蛍</span>か……？ 俺は寝てるだけだから気にすんな」' },
-      { speaker: 'hotaru', text: '<span class="name-hotaru">蛍</span>「宮瀬さん！？ どうしてこんな深層で寝……、ともかく応急手当をします！」' },
-      { speaker: 'system', text: '宮瀬「いい。これでも使っとけ」' }
+      { speaker: 'system', text: '宮瀬「……<span class="name-nibe">仁部</span>に<span class="name-hotaru">蛍</span>か……？ 俺は寝てるだけだから気にすんな」' },
+      { speaker: 'hotaru', text: '<span class="name-hotaru">蛍</span>「宮瀬さん！？ どうしてこんな深層で寝……、ともかく手当します！」' },
+      { speaker: 'system', text: '宮瀬「寝てるだけだって。これでも使っとけ」' }
     ],
     gift: 'bomb_flam'
   }
@@ -177,7 +183,7 @@ const MIYASE_EVENTS = [
 const KUZU_IDLE_LINES = [
   '✦ くずぼし「暇ですねえ……」',
   '✦ くずぼし「ひとりお茶会しましょうか」',
-  '✦ くずぼし「くずのはちゃんとお茶会しますか」',
+  '✦ くずぼし「二人とも無事でしょうか」',
   '✦ くずぼし「ふあぁ、眠いなあ」',
   '✦ くずぼし「調合でもしてますか」'
 ];
@@ -188,6 +194,6 @@ const DEFAULT_SAVE = {
   lanternLv: 1,
   kuzuPoint: 0,
   clearCount: 0,
-  warehouse: { mat_dust: 2, mat_herb: 1, heal_salve: 1, bomb_flam: 1 },
+  warehouse: { mat_dust: 0, mat_herb: 0, heal_salve: 1, bomb_flam: 1 },
   miyaseMetCount: 0
 };
