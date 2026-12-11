@@ -100,6 +100,18 @@ const BOSS_CLEAR_ED = [
   { speaker: 'event',  text: '✦ 【踏破達成】深淵の星守を撃破した！遺跡5Fの踏破に成功しました。' }
 ];
 
+const TIMEUP_GAMEOVER_ED = [
+  { speaker: 'system', text: '✦ 翌朝、星降る森の奥から濃い霧が晴れ、ダンジョンの気配は跡形もなく消えていた。' },
+  { speaker: 'system', text: 'くずぼし「……あ。森の奥の反応が、すっと消えてしまいました」' },
+  { speaker: 'system', text: 'くずのは「ちょうど1ヶ月。……やっぱり、時間切れみたい」' },
+  { speaker: 'hotaru', text: '<span class="name-hotaru">蛍</span>「遺跡が消えてしまったのですね……最深部まで届かず、すみません」' },
+  { speaker: 'system', text: 'くずぼし「いえいえ！ <span class="name-hotaru">蛍</span>さんと<span class="name-nibe">仁部</span>さんが無事でなによりです！」' },
+  { speaker: 'system', text: 'くずのは「……そう。薬草と星屑は十分集まった。仕事には支障ない」' },
+  { speaker: 'nibe',   text: '<span class="name-nibe">仁部</span>「ふたりとも優しいなあ。残念だけど、今回はここまでかな」' },
+  { speaker: 'hotaru', text: '<span class="name-hotaru">蛍</span>「はい。また次の依頼があれば、いつでも声をかけてくださいね」' },
+  { speaker: 'event',  text: '✦ 【TIME UP】1ヶ月（30日）が経過し、まよいぼしの遺跡は霧の彼方へ消滅した――' }
+];
+
 const MIYASE_EVENTS = [
   {
     intro: '✦ 壁にもたれて休んでいる宮瀬に遭遇した',
@@ -183,7 +195,7 @@ const MIYASE_EVENTS = [
 const KUZU_IDLE_LINES = [
   '✦ くずぼし「暇ですねえ……」',
   '✦ くずぼし「ひとりお茶会しましょうか」',
-  '✦ くずぼし「二人とも無事でしょうか」',
+  '✦ くずぼし「おふたりとも無事でしょうか」',
   '✦ くずぼし「ふあぁ、眠いなあ」',
   '✦ くずぼし「調合でもしてますか」'
 ];
