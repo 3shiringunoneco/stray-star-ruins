@@ -29,9 +29,20 @@ function startReaperBattle() {
   state.swapCooldown = false;
 }
 
+function getCharAtk(charKey) {
+  const lv = state.level - 1;
+  if (charKey === 'hotaru') {
+    return 8 + lv * 3;
+  }
+  return 4 + lv * 2;
+}
+
 function getFrontBaseDamage() {
-  const lvBonus = (state.level - 1) * 2;
-  return (state.frontChar === 'hotaru' ? 6 : 4) + lvBonus;
+  return getCharAtk(state.frontChar);
+}
+
+function getFlamDamage() {
+  return 18 + (state.level - 1) * 3;
 }
 
 function battleAttack() {
@@ -43,8 +54,8 @@ function battleAttack() {
     addLog('<span class="name-hotaru">蛍</span>' + line + ' 大剣の斬撃！（' + dmg + 'ダメージ）', 'hotaru');
     state.enemy.hp = Math.max(0, state.enemy.hp - dmg);
 
-    if (state.enemy.hp > 0 && Math.random() < 0.25) {
-      const assist = 2 + Math.floor((state.level - 1) / 2);
+    if (state.enemy.hp > 0 && Math.random() < 0.45) {
+      const assist = 3 + Math.floor((state.level - 1) * 1.5);
       const aLine = pickRandom(BATTLE_LINES.nibeAssist);
       state.enemy.hp = Math.max(0, state.enemy.hp - assist);
       addLog('<span class="name-nibe">仁部</span>' + aLine + ' 後衛からの精密射撃！（＋' + assist + 'ダメージ）', 'nibe');
@@ -67,20 +78,21 @@ function battleHeal() {
   if ((state.bag.heal_salve || 0) <= 0 || isFull) return;
 
   state.bag.heal_salve -= 1;
-  state.hotaru.hp = Math.min(state.hotaru.maxHp, state.hotaru.hp + 14);
-  state.nibe.hp = Math.min(state.nibe.maxHp, state.nibe.hp + 14);
+  state.hotaru.hp = state.hotaru.maxHp;
+  state.nibe.hp = state.nibe.maxHp;
   state.swapCooldown = false;
-  addLog('✦ 「ヒーリングサルヴ」で二人のHPが14回復した！', 'event');
+  addLog('✦ 「ヒーリングサルヴ」で二人のHPが全回復した！', 'event');
   if (state.enemy) enemyTurn();
   renderAll();
 }
 
 function battleBomb() {
   if (state.mode !== 'explore' || !state.enemy || (state.bag.bomb_flam || 0) <= 0) return;
+  const bombDmg = getFlamDamage();
   state.bag.bomb_flam -= 1;
   state.swapCooldown = false;
-  state.enemy.hp = Math.max(0, state.enemy.hp - 16);
-  addLog('✦ 「フラム」を投擲！敵に16ダメージ！', 'event');
+  state.enemy.hp = Math.max(0, state.enemy.hp - bombDmg);
+  addLog('✦ 「フラム」を投擲！敵に' + bombDmg + 'の特大ダメージ！', 'event');
   if (state.enemy.hp === 0) { winBattle(); return; }
   enemyTurn();
   renderAll();
@@ -107,6 +119,7 @@ function battleSwap() {
   if (state.enemy.hp === 0) { winBattle(); return; }
   renderAll();
 }
+
 function enemyTurn() {
   if (!state.enemy) return;
   const rawDmg = state.enemy.atk;
@@ -125,6 +138,18 @@ function enemyTurn() {
 
   if (state.hotaru.hp === 0 || state.nibe.hp === 0) {
     returnToAtelier(true);
+    return;
+  }
+
+  if (state.frontChar === 'nibe') {
+    const regen = state.level;
+    const beforeH = state.hotaru.hp;
+    const beforeN = state.nibe.hp;
+    state.hotaru.hp = Math.min(state.hotaru.maxHp, state.hotaru.hp + regen);
+    state.nibe.hp = Math.min(state.nibe.maxHp, state.nibe.hp + regen);
+    if (state.hotaru.hp > beforeH || state.nibe.hp > beforeN) {
+      addLog('✦ 後衛の<span class="name-hotaru">蛍</span>の支援！二人のHPが' + regen + '回復した。', 'hotaru');
+    }
   }
 }
 
@@ -152,9 +177,9 @@ function winBattle() {
     state.exp -= state.nextExp;
     state.level += 1;
     state.nextExp = Math.floor(state.nextExp * 1.55);
-    state.hotaru.maxHp += 4;
+    state.hotaru.maxHp += 5;
     state.nibe.maxHp += 3;
-    state.hotaru.hp = Math.min(state.hotaru.maxHp, state.hotaru.hp + 6);
+    state.hotaru.hp = Math.min(state.hotaru.maxHp, state.hotaru.hp + 7);
     state.nibe.hp = Math.min(state.nibe.maxHp, state.nibe.hp + 5);
     addLog('✦ 【LEVEL UP!】探索Lv.' + state.level + ' に上がった！', 'event');
   }
