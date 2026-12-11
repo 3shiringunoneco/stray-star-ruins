@@ -29,7 +29,7 @@ function renderAll() {
   } else {
     const curTile = state.grid[state.pos.r][state.pos.c];
     if (curTile.type === 'stairs') {
-      topActions.innerHTML = '<button class="btn btn-primary" onclick="descendFloor()">✦ ' + (state.floor + 1) + 'Fへ ✦</button><button class="btn btn-soft" onclick="returnToAtelier(false)">✦ 帰還 ✦</button>';
+      topActions.innerHTML = '<button class="btn btn-primary" onclick="openStairsModal()" ' + (state.enemy ? 'disabled' : '') + '>✦ 階段を調べる ✦</button><button class="btn btn-soft" onclick="returnToAtelier(false)" ' + (state.enemy ? 'disabled' : '') + '>✦ 帰還 ✦</button>';
     } else {
       topActions.innerHTML = '<button class="btn btn-soft" onclick="returnToAtelier(false)" ' + (state.enemy ? 'disabled' : '') + '>✦ 帰還 ✦</button>';
     }
@@ -98,7 +98,6 @@ function renderCommandArea(pool) {
   const isFullHp = (state.hotaru.hp >= state.hotaru.maxHp && state.nibe.hp >= state.nibe.maxHp);
   const salveCount = pool.heal_salve || 0;
   const canHeal = (state.mode === 'explore') && salveCount > 0 && !isFullHp;
-
   if (inBattle) {
     const flamCount = pool.bomb_flam || 0;
     const canBomb = flamCount > 0;
@@ -145,6 +144,107 @@ function renderMapArea() {
     return;
   }
 
+  header.innerHTML = '<span class="star">✦</span>まよいぼしの遺跡 ' + state.floor + 'F / ' + state.maxFloors + 'F';
+
+  const icons = {
+    start: '⌂', empty: '·', dust: '✧', herb: '✦',
+    rest: '❤', event: '？', enemy: '⚔', stairs: '▼', altar: '✦', wall: ''
+  };
+
+  let html = '<div class="grid-board">';
+  for (let r = 0; r < 9; r++) {
+    for (let c = 0; c < 9; c++) {
+      const tile = state.grid[r][c];
+      const isCur = (r === state.pos.r && c === state.pos.c);
+      const popCls = (state.lastRevealed === (r + ',' + c)) ? ' just-revealed' : '';
+      const litNow = isLitNow(r, c);
+      let litCls = '';
+      if (litNow && state.light > 0) {
+        const dist = Math.max(Math.abs(r - state.pos.r), Math.abs(c - state.pos.c));
+        const dLv = Math.min(3, dist);
+        litCls = ' lit-now lit-d' + dLv;
+      }
+
+      let arrow = '';
+      if (!isCur && isAdjacent(r, c) && tile.type !== 'wall') {
+        if (r < state.pos.r) arrow = '▲';
+        else if (r > state.pos.r) arrow = '▼';
+        else if (c < state.pos.c) arrow = '◀';
+        else if (c > state.pos.c) arrow = '▶';
+      }
+
+      if (isCur) {
+        html += '<div class="tile current' + litCls + popCls + '">✦</div>';
+      } else if (tile.sighted && tile.type === 'wall') {
+        html += '<div class="tile wall' + litCls + '"></div>';
+      } else if (tile.visited) {
+        if (arrow) {
+          html += '<div class="tile explored adj' + litCls + popCls + '" onclick="onTileClick(' + r + ',' + c + ')">' + arrow + '</div>';
+        } else {
+          html += '<div class="tile explored' + litCls + popCls + '" onclick="onTileClick(' + r + ',' + c + ')">' + icons[tile.type] + '</div>';
+        }
+      } else if (tile.sighted) {
+        const showStairsHint = (litNow && state.light > 0 && save.lanternLv >= 2 && tile.type === 'stairs');
+        if (arrow) {
+          html += '<div class="tile sighted adj' + litCls + '" onclick="onTileClick(' + r + ',' + c + ')">' + arrow + '</div>';
+        } else if (showStairsHint) {
+          html += '<div class="tile sighted' + litCls + '"><span class="tile-stairs-hint">▼</span></div>';
+        } else {
+          html += '<div class="tile sighted' + litCls + '"></div>';
+        }
+      } else {
+        html += '<div class="tile fog"></div>';
+      }
+    }
+  }
+  html += '</div>';
+  area.innerHTML = html;
+}
+  if (inBattle) {
+    const flamCount = pool.bomb_flam || 0;
+    const canBomb = flamCount > 0;
+    const stars = '✦'.repeat(state.swapLeft) + '✧'.repeat(3 - state.swapLeft);
+    const canSwap = state.swapLeft > 0 && !state.swapCooldown;
+
+    cmdContainer.classList.remove('mode-explore-cmd');
+    cmdContainer.innerHTML =
+      '<button id="btn-cmd-atk" class="btn btn-primary" onclick="battleAttack()">攻撃</button>' +
+      '<button id="btn-cmd-heal" class="btn btn-soft" onclick="battleHeal()" ' + (!canHeal ? 'disabled' : '') + '>回復' + (salveCount > 0 ? ' ×' + salveCount : '') + '</button>' +
+      '<button id="btn-cmd-bomb" class="btn btn-pink" onclick="battleBomb()" ' + (!canBomb ? 'disabled' : '') + '>フラム' + (flamCount > 0 ? ' ×' + flamCount : '') + '</button>' +
+      '<button id="btn-cmd-swap" class="btn btn-soft" onclick="battleSwap()" ' + (!canSwap ? 'disabled' : '') + '>交代 ' + stars + '</button>';
+  } else {
+    const dustCount = pool.mat_dust || 0;
+    const canStoke = (state.mode === 'explore') && dustCount > 0 && state.light < state.maxLight;
+    const isLowLight = (state.mode === 'explore' && state.light <= 3);
+    const lanternWarnClass = isLowLight ? ' btn-lantern-warn' : ' btn-soft';
+
+    cmdContainer.classList.add('mode-explore-cmd');
+    cmdContainer.innerHTML =
+      '<button id="btn-cmd-heal" class="btn btn-soft" onclick="battleHeal()" ' + (!canHeal ? 'disabled' : '') + '>回復（×' + salveCount + '）</button>' +
+      '<button id="btn-cmd-lantern" class="btn' + lanternWarnClass + '" onclick="checkLanternStatus()">✦ ランタン ' + state.light + '/' + state.maxLight + '</button>' +
+      '<button id="btn-cmd-stoke" class="btn btn-primary cmd-span-2" onclick="recoverLightWithDust()" ' + (!canStoke ? 'disabled' : '') + '>✧ 星屑の欠片をくべる（×' + dustCount + '）</button>';
+  }
+}
+
+function renderMapArea() {
+  const header = document.getElementById('ui-map-header');
+  const area = document.getElementById('ui-map-area');
+
+  if (state.mode === 'atelier') {
+    header.innerHTML = '<span class="star">✦</span>星見のアトリエ';
+    const clearBadge = (save.clearCount && save.clearCount > 0)
+      ? ' ／ <span style="color:#F4D5CE; font-weight:bold;">★踏破 ' + save.clearCount + '回</span>'
+      : '';
+    area.innerHTML =
+      '<div style="text-align:center; padding:12px; display:flex; flex-direction:column; gap:8px; align-items:center; color:var(--text-light);">' +
+      '<div style="font-weight:bold; color:var(--text-light); text-shadow:0 1px 4px rgba(0,0,0,0.25);">✦ まよいぼしの遺跡（全5F） ✦</div>' +
+      '<div style="font-size:11px; color:rgba(255, 255, 255, 0.9); line-height:1.6;">' +
+      '最深到達：<strong style="color:#FFFFFF;">' + save.bestFloor + 'F</strong> ／ 宮瀬遭遇：<strong style="color:#FFFFFF;">' + save.miyaseMetCount + '回</strong>' + clearBadge +
+      '</div>' +
+      '<button class="btn btn-primary" style="flex:none; padding:7px 22px;" onclick="startExpedition()">✦ 遺跡へ出発（' + save.day + '日目） ✦</button>' +
+      '</div>';
+    return;
+  }
 
   header.innerHTML = '<span class="star">✦</span>まよいぼしの遺跡 ' + state.floor + 'F / ' + state.maxFloors + 'F';
 
@@ -159,6 +259,13 @@ function renderMapArea() {
       const tile = state.grid[r][c];
       const isCur = (r === state.pos.r && c === state.pos.c);
       const popCls = (state.lastRevealed === (r + ',' + c)) ? ' just-revealed' : '';
+      const litNow = isLitNow(r, c);
+      let litCls = '';
+      if (litNow && state.light > 0) {
+        const dist = Math.max(Math.abs(r - state.pos.r), Math.abs(c - state.pos.c));
+        const dLv = Math.min(3, dist);
+        litCls = ' lit-now lit-d' + dLv;
+      }
 
       let arrow = '';
       if (!isCur && isAdjacent(r, c) && tile.type !== 'wall') {
@@ -169,20 +276,23 @@ function renderMapArea() {
       }
 
       if (isCur) {
-        html += '<div class="tile current' + popCls + '">✦</div>';
+        html += '<div class="tile current' + litCls + popCls + '">✦</div>';
       } else if (tile.sighted && tile.type === 'wall') {
-        html += '<div class="tile wall"></div>';
+        html += '<div class="tile wall' + litCls + '"></div>';
       } else if (tile.visited) {
         if (arrow) {
-          html += '<div class="tile explored adj' + popCls + '" onclick="onTileClick(' + r + ',' + c + ')">' + arrow + '</div>';
+          html += '<div class="tile explored adj' + litCls + popCls + '" onclick="onTileClick(' + r + ',' + c + ')">' + arrow + '</div>';
         } else {
-          html += '<div class="tile explored' + popCls + '" onclick="onTileClick(' + r + ',' + c + ')">' + icons[tile.type] + '</div>';
+          html += '<div class="tile explored' + litCls + popCls + '" onclick="onTileClick(' + r + ',' + c + ')">' + icons[tile.type] + '</div>';
         }
       } else if (tile.sighted) {
+        const showStairsHint = (litNow && state.light > 0 && save.lanternLv >= 2 && tile.type === 'stairs');
         if (arrow) {
-          html += '<div class="tile sighted adj" onclick="onTileClick(' + r + ',' + c + ')">' + arrow + '</div>';
+          html += '<div class="tile sighted adj' + litCls + '" onclick="onTileClick(' + r + ',' + c + ')">' + arrow + '</div>';
+        } else if (showStairsHint) {
+          html += '<div class="tile sighted' + litCls + '"><span class="tile-stairs-hint">▼</span></div>';
         } else {
-          html += '<div class="tile sighted"></div>';
+          html += '<div class="tile sighted' + litCls + '"></div>';
         }
       } else {
         html += '<div class="tile fog"></div>';
@@ -192,45 +302,3 @@ function renderMapArea() {
   html += '</div>';
   area.innerHTML = html;
 }
-
-function renderAtelierContent() {
-  const container = document.getElementById('ui-atelier-content');
-  const isAtHome = (state.mode === 'atelier');
-
-  if (state.atelierTab === 'relics') {
-    const cur = getLanternInfo();
-    const next = LANTERN_LEVELS.find(function(c) { return c.lv === save.lanternLv + 1; });
-    let html =
-      '<div class="list-item">' +
-      '<div class="list-item-info"><span style="font-weight:bold;">✦ ' + cur.name + ' (Lv.' + cur.lv + ')</span><span class="item-sub">光輝 ' + cur.maxLight + ' ／ ' + cur.visionDesc + '</span></div>' +
-      '<span class="pill" style="background:var(--ash-blue-dark); color:#fff;">装備中</span>' +
-      '</div>';
-
-    if (next) {
-      const ok = isAtHome && (save.warehouse.mat_dust || 0) >= next.costDust;
-      html +=
-        '<div class="list-item">' +
-        '<div class="list-item-info"><span style="font-weight:bold;">✧ 強化：' + next.name + '</span><span class="item-sub">' + next.visionDesc + '（星屑×' + next.costDust + '）</span></div>' +
-        '<button class="btn btn-primary" style="flex:none; padding:4px 10px;" onclick="upgradeLantern()" ' + (!ok ? 'disabled' : '') + '>✦ 強化 ✦</button>' +
-        '</div>';
-    } else {
-      html += '<div class="list-item"><span class="item-sub">✦ ランタンは最大強化済（星屑は帰還時に引換券へ変換）</span></div>';
-    }
-    container.innerHTML = html;
-  } else if (state.atelierTab === 'exchange') {
-    const canSalve = isAtHome && save.kuzuPoint >= 2;
-    const canFlam = isAtHome && save.kuzuPoint >= 3;
-
-    container.innerHTML =
-      '<div class="list-item">' +
-      '<div class="list-item-info"><span style="font-weight:bold;">✦ ヒーリングサルヴ</span><span class="item-sub">全体HP+14（必要 2 枚）</span></div>' +
-      '<button class="btn btn-primary" style="flex:none; padding:4px 10px;" onclick="redeemPointItem(\'heal_salve\', 2)" ' + (!canSalve ? 'disabled' : '') + '>✦ 交換 ✦</button>' +
-      '</div>' +
-      '<div class="list-item">' +
-      '<div class="list-item-info"><span style="font-weight:bold;">✦ フラム</span><span class="item-sub">敵に16ダメージ（必要 3 枚）</span></div>' +
-      '<button class="btn btn-primary" style="flex:none; padding:4px 10px;" onclick="redeemPointItem(\'bomb_flam\', 3)" ' + (!canFlam ? 'disabled' : '') + '>✦ 交換 ✦</button>' +
-      '</div>';
-  }
-}
-
-renderAll();
