@@ -107,7 +107,6 @@ function refreshAppLayout() {
   if (typeof renderAll === 'function') {
     renderAll();
   }
-  window.dispatchEvent(new Event('resize'));
 }
 
 function skipOp() {
@@ -160,14 +159,12 @@ function generateFloor(floorNum) {
     state.grid.push(row);
   }
 
-  // スタート地点を盤面全体からランダム決定
   const startR = Math.floor(Math.random() * rows);
   const startC = Math.floor(Math.random() * cols);
   state.pos = { r: startR, c: startC };
   state.grid[startR][startC].type = 'start';
   state.grid[startR][startC].visited = true;
 
-  // スタートからマンハッタン距離8歩以上のマスからゴール（階段/祭壇）をランダム決定
   const goalCandidates = [];
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
@@ -179,7 +176,6 @@ function generateFloor(floorNum) {
   const goalType = (floorNum === state.maxFloors) ? 'altar' : 'stairs';
   state.grid[goal.r][goal.c].type = goalType;
 
-  // スタートからゴールまでの通行保証ルート生成
   const pathSet = new Set([startR + ',' + startC, goal.r + ',' + goal.c]);
   let curR = startR, curC = startC;
   while (curR !== goal.r || curC !== goal.c) {
@@ -188,7 +184,6 @@ function generateFloor(floorNum) {
     if (curR > goal.r) moves.push({ dr: -1, dc: 0 });
     if (curC < goal.c) moves.push({ dr: 0, dc: 1 });
     if (curC > goal.c) moves.push({ dr: 0, dc: -1 });
-    // 25%の確率で少し寄り道ステップを混ぜる
     if (Math.random() < 0.25) {
       const side = [
         { dr: -1, dc: 0 }, { dr: 1, dc: 0 },
@@ -210,8 +205,6 @@ function generateFloor(floorNum) {
     curC += step.dc;
     pathSet.add(curR + ',' + curC);
   }
-
-  // その他マスの配置（正式タイプ名完全一致 ＋ イベント増加版）
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       if (pathSet.has(r + ',' + c)) continue;
@@ -312,7 +305,6 @@ function returnToAtelier(isDefeated) {
     save.warehouse.heal_salve = (save.warehouse.heal_salve || 0) + (state.bag.heal_salve || 0);
     save.warehouse.bomb_flam = (save.warehouse.bomb_flam || 0) + (state.bag.bomb_flam || 0);
     state.bag = { mat_dust: 0, mat_herb: 0, heal_salve: 0, bomb_flam: 0 };
-
     addLog('✦ アトリエへ帰還！' + (earnedTickets > 0 ? '（引換券 +' + earnedTickets + '枚 獲得）' : ''), 'event');
     addLog('<span class="name-nibe">仁部</span>「お疲れさま、<span class="name-hotaru">蛍</span>さん」', 'nibe');
     addLog('<span class="name-hotaru">蛍</span>「<span class="name-nibe">仁部</span>さんも、お疲れさまでした」', 'hotaru');
