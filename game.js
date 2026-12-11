@@ -8,8 +8,8 @@ let state = {
   level: 1,
   exp: 0,
   nextExp: 15,
-  hotaru: { name: '蛍', hp: 14, maxHp: 14 },
-  nibe:   { name: '仁部', hp: 11, maxHp: 11 },
+  hotaru: { name: '蛍', hp: 20, maxHp: 20 },
+  nibe:   { name: '仁部', hp: 13, maxHp: 13 },
   frontChar: 'hotaru',
   light: 15,
   maxLight: 15,
@@ -226,15 +226,14 @@ function generateFloor(floorNum) {
   state.lastRevealed = null;
   updateLanternSight();
 }
-
 function startExpedition() {
   state.mode = 'explore';
   state.floor = 1;
   state.level = 1;
   state.exp = 0;
   state.nextExp = 15;
-  state.hotaru = { name: '蛍', hp: 14, maxHp: 14 };
-  state.nibe = { name: '仁部', hp: 11, maxHp: 11 };
+  state.hotaru = { name: '蛍', hp: 20, maxHp: 20 };
+  state.nibe = { name: '仁部', hp: 13, maxHp: 13 };
   state.frontChar = 'hotaru';
   state.enemy = null;
   state.swapLeft = 3;
@@ -416,7 +415,6 @@ function onTileClick(r, c) {
   }
   renderAll();
 }
-
 
 function triggerTileEvent(tile) {
   tile.cleared = true;
