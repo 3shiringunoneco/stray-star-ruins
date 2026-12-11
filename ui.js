@@ -43,8 +43,9 @@ function renderAll() {
 
   const fPct = ((fObj.hp / fObj.maxHp) * 100) + '%';
   const fNameEl = document.getElementById('ui-front-name');
-  fNameEl.textContent = '✦ ' + fObj.name + ' ATK ' + getCharAtk(frontKey);
+  fNameEl.textContent = '✦ ' + fObj.name;
   fNameEl.className = 'char-label ' + (frontKey === 'hotaru' ? 'name-hotaru' : 'name-nibe');
+  document.getElementById('ui-front-atk').textContent = 'ATK ' + getCharAtk(frontKey);
   document.getElementById('ui-front-hp').textContent = fObj.hp + '/' + fObj.maxHp;
   document.getElementById('ui-front-bar').style.width = fPct;
   document.getElementById('ui-front-ghost').style.width = fPct;
@@ -52,8 +53,9 @@ function renderAll() {
 
   const bPct = ((bObj.hp / bObj.maxHp) * 100) + '%';
   const bNameEl = document.getElementById('ui-back-name');
-  bNameEl.textContent = '✦ ' + bObj.name + ' ATK ' + getCharAtk(backKey);
+  bNameEl.textContent = '✦ ' + bObj.name;
   bNameEl.className = 'char-label ' + (backKey === 'hotaru' ? 'name-hotaru' : 'name-nibe');
+  document.getElementById('ui-back-atk').textContent = 'ATK ' + getCharAtk(backKey);
   document.getElementById('ui-back-hp').textContent = bObj.hp + '/' + bObj.maxHp;
   document.getElementById('ui-back-bar').style.width = bPct;
   document.getElementById('ui-back-ghost').style.width = bPct;
