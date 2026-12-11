@@ -532,7 +532,18 @@ button:disabled {
 
 .char-label {
   font-weight: bold;
-  min-width: 44px;
+  width: 40px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.char-atk {
+  font-size: 9.5px;
+  font-weight: bold;
+  color: var(--text-sub);
+  width: 38px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
   flex-shrink: 0;
 }
 
@@ -541,6 +552,7 @@ button:disabled {
   font-weight: bold;
   min-width: 34px;
   text-align: right;
+  font-variant-numeric: tabular-nums;
   flex-shrink: 0;
 }
 
@@ -840,6 +852,9 @@ button:disabled {
     overflow: hidden;
     padding: 4px 6px;
   }
+  .hp-box { padding: 3px 5px; gap: 2px; font-size: 9.5px; }
+  .char-label { width: 35px; }
+  .char-atk { width: 33px; font-size: 8.5px; }
 
   .app-grid {
     display: grid;
@@ -862,6 +877,7 @@ button:disabled {
   .grid-board { gap: 2px; }
   .tile { font-size: 12px; }
 }
+　}
 
 .kuzu-quote-box {
   margin-top: 5px;
