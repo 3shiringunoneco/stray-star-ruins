@@ -1,5 +1,5 @@
 function renderAll() {
-  document.getElementById('ui-day').textContent = save.day + '日目';
+  document.getElementById('ui-day').textContent = save.day + '日目 / 30日';
   document.getElementById('ui-location').textContent =
     state.mode === 'atelier' ? 'アトリエ' : '遺跡 ' + state.floor + 'F';
 
