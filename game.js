@@ -445,6 +445,7 @@ function triggerTileEvent(tile) {
     startBattle(true);
   } else if (tile.type === 'stairs') {
     addLog('✦ 下層へ続く階段を見つけた。', 'event');
+    if (typeof openStairsModal === 'function') openStairsModal();
   } else if (tile.type === 'event') {
     if (Math.random() < 0.25) {
       save.miyaseMetCount += 1;
