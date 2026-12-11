@@ -98,10 +98,30 @@ function nextOpStep() {
   }
 }
 
+function refreshAppLayout() {
+  window.scrollTo(0, 0);
+  const grid = document.querySelector('.app-grid');
+  if (grid) {
+    void grid.offsetHeight;
+  }
+  if (typeof renderAll === 'function') {
+    renderAll();
+  }
+  window.dispatchEvent(new Event('resize'));
+}
+
 function skipOp() {
   const scr = document.getElementById('ui-op-screen');
   if (scr) scr.style.display = 'none';
+  requestAnimationFrame(function() {
+    refreshAppLayout();
+    setTimeout(refreshAppLayout, 80);
+  });
 }
+
+window.addEventListener('orientationchange', function() {
+  setTimeout(refreshAppLayout, 120);
+});
 
 if (!save.seenOp) {
   save.seenOp = true;
@@ -109,18 +129,20 @@ if (!save.seenOp) {
   window.addEventListener('DOMContentLoaded', startOpScreen);
 }
 
-function updateLanternSight() {
+function isLitNow(r, c) {
+  if (state.mode !== 'explore') return false;
   const lan = getLanternInfo();
-  const pr = state.pos.r;
-  const pc = state.pos.c;
+  const dr = Math.abs(r - state.pos.r);
+  const dc = Math.abs(c - state.pos.c);
+  const isOrtho = (dr === 0 && dc <= lan.ortho) || (dc === 0 && dr <= lan.ortho);
+  const isDiag = (dr > 0 && dc > 0 && Math.max(dr, dc) <= lan.diag);
+  return isOrtho || isDiag;
+}
 
+function updateLanternSight() {
   for (let r = 0; r < 9; r++) {
     for (let c = 0; c < 9; c++) {
-      const dr = Math.abs(r - pr);
-      const dc = Math.abs(c - pc);
-      const isOrtho = (dr === 0 && dc <= lan.ortho) || (dc === 0 && dr <= lan.ortho);
-      const isDiag = (dr > 0 && dc > 0 && Math.max(dr, dc) <= lan.diag);
-      if (isOrtho || isDiag) {
+      if (isLitNow(r, c)) {
         state.grid[r][c].sighted = true;
       }
     }
@@ -259,6 +281,7 @@ function startExpedition() {
 }
 
 function returnToAtelier(isDefeated) {
+  if (typeof closeStairsModal === 'function') closeStairsModal();
   state.mode = 'atelier';
   state.enemy = null;
   save.day += 1;
